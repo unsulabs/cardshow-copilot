@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "business": {
+    "name": "Kanto Vault Collectibles",
+    "type": "TCG booth",
+    "currency": "USD",
+    "locale": "en-US",
+    "timezone": "America/Chicago"
+  },
+  "units": [
+    "piece",
+    "pack",
+    "box"
+  ],
+  "categories": [
+    {
+      "id": "raw",
+      "name": "Singles raw",
+      "defaultUnit": "piece",
+      "perishable": false,
+      "expectedShrinkPct": 0
+    },
+    {
+      "id": "graded",
+      "name": "Graded slabs",
+      "defaultUnit": "piece",
+      "perishable": false,
+      "expectedShrinkPct": 0
+    },
+    {
+      "id": "sealed",
+      "name": "Sealed product",
+      "defaultUnit": "piece",
+      "perishable": false,
+      "expectedShrinkPct": 0
+    },
+    {
+      "id": "accessories",
+      "name": "Accessories",
+      "defaultUnit": "piece",
+      "perishable": false,
+      "expectedShrinkPct": 0
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "cash",
+      "label": "Cash",
+      "kind": "cash"
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "kind": "card"
+    },
+    {
+      "id": "transfer",
+      "label": "Zelle",
+      "kind": "transfer"
+    },
+    {
+      "id": "tab",
+      "label": "Tab",
+      "kind": "store_credit"
+    },
+    {
+      "id": "venmo",
+      "kind": "transfer",
+      "label": "Venmo"
+    },
+    {
+      "id": "trade",
+      "kind": "trade",
+      "label": "Trade"
+    }
+  ],
+  "shift": {
+    "startingFloatCents": 10000,
+    "blindCount": true,
+    "discrepancyToleranceCents": 200,
+    "autoCloseWithinTolerance": true,
+    "requireNoteOverTolerance": true
+  },
+  "limits": {
+    "cashierMaxExpenseCents": 1500,
+    "cashierMaxDiscountPct": 10,
+    "cashierCanVoid": true,
+    "cashierVoidMaxCents": 1000,
+    "cashierMaxWasteCents": 1000,
+    "cashierCanReceivePurchases": true,
+    "storeCreditLimitCents": 3000,
+    "allowNegativeStock": false
+  },
+  "suppliers": [
+    {
+      "id": "north",
+      "name": "North Star Distribution",
+      "terms": {
+        "type": "net_days",
+        "days": 10
+      },
+      "leadTimeDays": 2
+    }
+  ],
+  "wasteReasons": [
+    {
+      "id": "damaged",
+      "label": "Damaged"
+    },
+    {
+      "id": "missing",
+      "label": "Missing"
+    }
+  ],
+  "expenseCategories": [
+    {
+      "id": "supplies",
+      "label": "Supplies"
+    },
+    {
+      "id": "utilities",
+      "label": "Utilities"
+    }
+  ],
+  "reorder": {
+    "targetDaysOfCover": 2,
+    "velocityWindowDays": 7
+  },
+  "products": [
+    {
+      "id": "sleeves",
+      "name": "Matte sleeves",
+      "unit": "pack",
+      "priceCents": 800,
+      "costCents": 300,
+      "minStock": 10,
+      "openingStock": 3,
+      "supplier": "north",
+      "category": "accessories"
+    }
+  ],
+  "trade": {
+    "tradeCreditPct": 75,
+    "cashBuyPct": 65,
+    "helperCapCents": 30000,
+    "targetMarginPct": 25
+  },
+  "tableFeeCents": 6500,
+  "staff": [
+    {
+      "id": "marco",
+      "role": "owner",
+      "name": "Marco"
+    },
+    {
+      "id": "dana",
+      "name": "Dana",
+      "role": "cashier"
+    }
+  ]
+}

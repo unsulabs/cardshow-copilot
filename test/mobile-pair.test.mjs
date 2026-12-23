@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth} from './booth.mjs';
+import {device,unlock,lock,receive} from '../public/pocket.js';
+import {issue,revoke,packet,accept} from '../server/pocket.mjs';
+test('GL-26 paired reader only, encrypted at rest, no costs, one exclusive allocation',async()=>{
+ const {s,o,a,run,add}=booth(),id=add(),phone=await device(),other=await device();
+ const config={request:phone.request,role:'helper',ids:[id]};
+ assert.throws(()=>issue(s,a,config));
+ const grant=issue(s,o,config),sealed=packet(s,o,grant.id);
+ assert.throws(()=>issue(s,o,config));
+ const secret=crypto.randomUUID(),file=await lock(phone,secret);
+ assert(!JSON.stringify(file).includes(phone.privateKey.d));
+ await assert.rejects(unlock(file,crypto.randomUUID()));
+ await assert.rejects(receive(other,sealed));
+ const opened=await unlock(file,secret);
+ await receive(opened,sealed);
+ assert.equal(opened.grant.items[0].id,id);
+ assert.doesNotMatch(JSON.stringify(opened.grant),/cost|margin|secret|password|token/i);
+ await assert.rejects(receive(phone,sealed,Date.parse(grant.expires)+1));
+ assert.throws(()=>run('sale.create',{lines:[{productId:id,qty:1}],paymentMethod:'cash'}));
+ revoke(s,o,grant.id);
+ assert.throws(()=>packet(s,o,grant.id));
+ assert.throws(()=>accept(s,o,{id:grant.id}),/revoked/i);
+ assert.throws(()=>run('show.close',{showId:s.get('select id from shows').id}),/phone/i);
+ s.close();
+});

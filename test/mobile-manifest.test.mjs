@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth} from './booth.mjs';
+import {pnl} from '../server/shows.mjs';
+import {readView} from '../server/http.mjs';
+test('GL-10 ten travel, two sold, seven return, one loss, home inventory excluded',()=>{
+ const {s,o,a,add,run}=booth(),home=add();
+ const id=run('sealed.buy',{name:'Aurora pack',format:'Booster pack',setName:'Sky',qty:12,seal:'intact',buyCostCents:400,stickerPriceCents:600}).result.productId;
+ const plan={destination:'Table B',lines:[{productId:id,qty:10}]};
+ assert.throws(()=>run('manifest.pack',plan,a));
+ const {manifestId}=run('manifest.pack',plan).result;
+ run('manifest.arrive',{manifestId});
+ const sell=(id,qty)=>run('sale.create',{lines:[{productId:id,qty}],paymentMethod:'cash'},a);
+ assert.throws(()=>sell(home,1));assert.throws(()=>sell(id,11));
+ sell(id,2);
+ const view=()=>readView({shop:s},o,'manifest',new URLSearchParams());
+ assert.equal(view().lines[0].expected,8);
+ const count={manifestId,counts:[{productId:id,qty:7,reason:'missing'}]};
+ assert.throws(()=>run('manifest.return',count,a));
+ const result=run('manifest.return',count).result;
+ assert.equal(result.difference,-1);assert.equal(pnl(s).losses,400);
+ assert.equal(s.stockOf(id),9);assert.throws(()=>run('manifest.return',count));
+ assert.equal(pnl(s).losses,400);s.close();
+});

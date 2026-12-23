@@ -1,0 +1,74 @@
+# OpenShell sandbox policy: CASHIER assistant for Shopkeeper's Copilot.
+# Everything not listed here is denied (OpenShell is default-deny).
+#   ALLOW  cashier routes on the shop's agent door (and nothing else)
+#   DENY   owner routes, the human app (approvals, backups, restore, demo reset), the shop's files,
+#          and every other destination on the internet.
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  # The shop's database, backups and credentials live on the host in .shop-data/ and are never
+  # mounted here. Inside the sandbox the assistant can read system files and its skills, and
+  # write only its own scratch space.
+  read_only: [/usr, /lib, /etc, /proc, /dev/urandom, /opt/shopkeeper]
+  read_write: [/sandbox, /tmp, /dev/null]
+
+landlock:
+  compatibility: hard_requirement
+
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+
+network_policies:
+  # The shop's agent door on the host (host.openshell.internal -> the machine running the shop).
+  shop_cashier_door:
+    name: shop-cashier-door
+    endpoints:
+      - host: host.openshell.internal
+        port: 4175
+        protocol: rest
+        enforcement: enforce
+        # The real cashier token is injected here by the proxy; the sandbox only holds a placeholder.
+        credential_binding:
+          provider: shop-cashier-token
+        rules:
+          - allow: { method: GET, path: /api/agent/health }
+          - allow: { method: GET, path: /api/agent/cashier/me }
+          - allow: { method: GET, path: /api/agent/cashier/checkout-status }
+          - allow: { method: GET, path: /api/agent/cashier/catalog }
+          - allow: { method: GET, path: /api/agent/cashier/shift }
+          - allow: { method: GET, path: /api/agent/cashier/sales }
+          - allow: { method: GET, path: /api/agent/cashier/customers }
+          - allow: { method: GET, path: /api/agent/cashier/rules }
+          - allow: { method: GET, path: /api/agent/cashier/options }
+          - allow: { method: POST, path: /api/agent/cashier/sales }
+          - allow: { method: POST, path: /api/agent/cashier/sales/void-request }
+          - allow: { method: POST, path: /api/agent/cashier/expenses }
+          - allow: { method: POST, path: /api/agent/cashier/shift/open }
+          - allow: { method: POST, path: /api/agent/cashier/shift/close-proposal }
+          - allow: { method: POST, path: /api/agent/cashier/customers }
+          - allow: { method: POST, path: /api/agent/cashier/preview }
+          - allow: { method: GET, path: /api/agent/cashier/market }
+          - allow: { method: GET, path: /api/agent/cashier/cards }
+          - allow: { method: GET, path: /api/agent/cashier/trades }
+          - allow: { method: POST, path: /api/agent/cashier/cards/intake-proposal }
+          - allow: { method: POST, path: /api/agent/cashier/trades/quote }
+          - allow: { method: POST, path: /api/agent/cashier/trades/propose }
+        deny_rules:
+          - { method: "*", path: "/api/agent/*/cards/attachments" }
+          - { method: "*", path: "/api/agent/*/cards/cost" }
+          - { method: "*", path: "/api/agent/*/analytics/**" }
+          - { method: "*", path: "/api/agent/*/shows/pnl" }
+          - { method: "*", path: "/api/agent/*/proposals/**" }
+          - { method: "*", path: /api/agent/owner/** }
+          - { method: "*", path: "/api/agent/*/approvals/**" }
+          - { method: "*", path: "/api/agent/*/backup" }
+          - { method: "*", path: "/api/agent/*/restore" }
+          - { method: "*", path: "/api/agent/*/demo/**" }
+    binaries:
+      - path: /usr/bin/curl
+
+  # No model API here on purpose: OpenClaw calls the model (e.g. OpenCode Go) from the host, and only the
+  # assistant's tool commands run in this sandbox. So nothing in here can reach a model provider or any
+  # other host on the internet; the shop's own door above is the only way out.

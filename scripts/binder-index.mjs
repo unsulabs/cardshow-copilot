@@ -1,0 +1,21 @@
+import {Shop} from '../server/shop.mjs';
+import {checkDisk} from '../server/storage.mjs';
+import {binderChange} from '../server/binder.mjs';
+import {join} from 'node:path';
+import {readFileSync} from 'node:fs';
+const [dir,catalog,vectors]=process.argv.slice(2);
+checkDisk(dir);
+if(!/\/(binder-[a-z0-9-]+|binder-37-84\/demo)$/.test(dir))throw Error('Select a binder folder');
+const s=Shop.open(join(dir,'shop.db'));
+const entries=JSON.parse(readFileSync(vectors));
+const prices=JSON.parse(readFileSync(catalog));
+const list=prices.map(p=>({...p,id:'raw-'+p.productId})).filter(p=>entries.some(x=>x.id===p.id));
+if(list.length<2||entries.some(x=>!Array.isArray(x.vector)||x.vector.length!==2304||!x.vector.every(Number.isFinite)))throw Error('Check reference pack');
+const quote=v=>'"'+String(v).replaceAll('"','""')+'"';
+s.tx(()=>{
+ const csv=['id,name,set,number,variant',...list.map(x=>[x.id,x.name,x.setName,x.cardNumber,x.variant].map(quote).join(','))].join('\n');
+ const a=s.staffList().find(x=>x.role==='owner');
+ binderChange(s,a,{op:'catalog',csv});
+ s.setMeta('binder_vectors',JSON.stringify(entries));
+});
+console.log(list.length,'indexed cards');s.close();

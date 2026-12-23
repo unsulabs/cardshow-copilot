@@ -1,0 +1,81 @@
+// OpenClaw config for the SHOP OWNER's OpenClaw (rendered by openshell/setup.sh; __REPO__ is the repo path).
+// Two agents:
+//   shop-setup  runs on this computer, in the repo, only to interview the owner and launch the shop (onboard-booth).
+//   shop-owner  the daily copilot (cardshow-owner). Its tools run inside an OpenShell sandbox with owner-policy.yaml,
+//               and the owner's assistant token is injected by OpenShell, never stored in the sandbox.
+{
+  // Local gateway for this profile, so the owner can watch the conversation in OpenClaw's Control UI (browser):
+  //   openclaw gateway run    then    openclaw dashboard    → http://127.0.0.1:18790/  (loopback only).
+  // setup 18789 · owner 18790 · cashier 18791, so the three profiles can run side by side.
+  gateway: { mode: "local", port: 18790 },
+  agents: {
+    ownership: "explicit",
+    defaults: {
+      // The model this assistant thinks with. setup.sh renders it (default: opencode-go/deepseek-v4.1-flash on OpenCode Go,
+      // key from the OPENCODE_API_KEY environment variable). Override with SHOP_MODEL=provider/model.
+      model: { primary: "__MODEL__" },
+      sandbox: { mode: "off" },
+    },
+    entries: {
+      "shop-setup": {
+        workspace: "__REPO__",
+        skills: ["onboard-booth"],
+      },
+      "shop-owner": {
+        workspace: "__STATE__/workspace-shop-owner",
+        skills: ["cardshow-owner"],
+        // Only the tools this job needs. Every command runs in the OpenShell sandbox; no web, browser, GitHub or
+        // other host-side tool that could reach the internet around the sandbox policy.
+        tools: { allow: ["exec", "process", "read", "ls", "skills_read"] },
+        sandbox: {
+          mode: "all",
+          backend: "openshell",
+          scope: "agent",
+          workspaceAccess: "rw",
+          docker: { env: { SHOP_ROLE: "owner", SHOP_URL: "http://host.openshell.internal:__AGENT_PORT__" } },
+        },
+      },
+    },
+  },
+  // Default opencode-go/* models are built into OpenClaw natively (key from OPENCODE_API_KEY).
+  // Optional Requesty fallback: set SHOP_MODEL=requesty/nvidia/nemotron-3.5-lightning-30b-a3b + REQUESTY_API_KEY before setup.sh.
+  models: {
+    mode: "merge",
+    providers: {
+      requesty: {
+        baseUrl: "https://router.requesty.ai/v1",
+        api: "openai-completions",
+        models: [
+          {
+            id: "nvidia/nemotron-3.5-lightning-30b-a3b", // pinned to NVIDIA's free endpoint (no paid fallback)
+            name: "NVIDIA Nemotron 3.5 Lightning (free on Requesty)",
+            reasoning: true,
+            input: ["text"],
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+            contextWindow: 262144,
+            maxTokens: 16384,
+          },
+        ],
+      },
+    },
+  },
+  skills: {
+    load: { extraDirs: ["__REPO__/skills"] },
+  },
+  plugins: {
+    entries: {
+      openshell: {
+        enabled: true,
+        config: {
+          from: "shopkeepers-copilot-sandbox:latest",
+          mode: "remote",
+          policy: "__REPO__/openshell/owner-policy.yaml",
+          providers: ["shop-owner-token"],
+          autoProviders: false,
+          remoteWorkspaceDir: "/sandbox/workspace",
+          remoteAgentWorkspaceDir: "/sandbox/agent",
+        },
+      },
+    },
+  },
+}

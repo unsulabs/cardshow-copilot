@@ -1,0 +1,23 @@
+node_modules/
+.shop-data/
+*.db
+*.db-wal
+*.db-shm
+*.credentials.json
+credentials.json
+screenshots/
+
+# The real shop profile and rules contain business data: never commit them
+/business-profile.json
+/operating-rules.md
+
+# Local profiles, secrets and capture outputs
+.env*
+.openclaw/
+*.pem
+*.key
+*.log
+*.sqlite*
+*.mov
+*.mp4
+.DS_Store

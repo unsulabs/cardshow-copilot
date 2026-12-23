@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth} from './booth.mjs';
+import {pnl} from '../server/shows.mjs';
+test('GL-18 split 70, cash 30 and transfer net 38, only after confirmation',()=>{
+ const {s,add,run}=booth(),id=add(7000,{buyCostCents:4000});
+ const before=pnl(s);
+ const cmd={lines:[{productId:id,qty:1}],paymentMethod:'transfer',cashPartCents:3000,cashReceivedCents:5000,feeCents:200,confirmed:false};
+ assert.throws(()=>run('sale.create',cmd),/confirm/i);
+ assert.equal(s.stockOf(id),1);
+ assert.throws(()=>run('sale.create',{...cmd,confirmed:true,cashPartCents:7100}));
+ const r=run('sale.create',{...cmd,confirmed:true}).result;
+ assert.equal(r.changeCents,2000);assert.equal(pnl(s).expected-before.expected,3000);
+ assert.equal(pnl(s).net-before.net,2800);
+ assert.equal(s.get("SELECT amount FROM activity WHERE ref=? AND account='bank'",r.saleId).amount,3800);
+ assert.doesNotMatch(JSON.stringify(r.customerReceipt),/cost|margin|fee|profit/i);
+ assert.equal(r.customerReceipt.totalCents,7000);
+ assert.equal(r.customerReceipt.cashCents,3000);
+ s.close();
+});

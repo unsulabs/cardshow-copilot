@@ -1,0 +1,160 @@
+{
+  "art-1": {
+    "name": "Charizard ex",
+    "setName": "Obsidian Flames",
+    "cardNumber": "101/197",
+    "variant": "sir",
+    "grading": "graded",
+    "grader": "PSA",
+    "grade": "10",
+    "certNumber": "DEMO-41001",
+    "art": "art-1"
+  },
+  "art-2": {
+    "name": "Umbreon VMAX",
+    "setName": "Evolving Skies",
+    "cardNumber": "102/197",
+    "variant": "alt_art",
+    "grading": "graded",
+    "grader": "BGS",
+    "grade": "9.5",
+    "certNumber": "DEMO-31002",
+    "art": "art-2"
+  },
+  "art-3": {
+    "name": "Pikachu",
+    "setName": "Silver Tempest",
+    "cardNumber": "103/197",
+    "variant": "holo",
+    "grading": "raw",
+    "condition": "NM",
+    "art": "art-3"
+  },
+  "art-4": {
+    "name": "Mew ex",
+    "setName": "Paldean Fates",
+    "cardNumber": "104/197",
+    "variant": "full_art",
+    "grading": "graded",
+    "grader": "BGS",
+    "grade": "9.5",
+    "certNumber": "DEMO-31004",
+    "art": "art-4"
+  },
+  "art-5": {
+    "name": "Lugia V",
+    "setName": "Obsidian Flames",
+    "cardNumber": "105/197",
+    "variant": "sir",
+    "grading": "raw",
+    "condition": "NM",
+    "art": "art-5"
+  },
+  "art-6": {
+    "name": "Gengar VMAX",
+    "setName": "Evolving Skies",
+    "cardNumber": "106/197",
+    "variant": "alt_art",
+    "grading": "raw",
+    "condition": "LP",
+    "art": "art-6"
+  },
+  "art-7": {
+    "name": "Eevee",
+    "setName": "Silver Tempest",
+    "cardNumber": "107/197",
+    "variant": "reverse_holo",
+    "grading": "graded",
+    "grader": "CGC",
+    "grade": "10",
+    "certNumber": "DEMO-41007",
+    "art": "art-7"
+  },
+  "art-8": {
+    "name": "Rayquaza V",
+    "setName": "Paldean Fates",
+    "cardNumber": "108/197",
+    "variant": "full_art",
+    "grading": "raw",
+    "condition": "LP",
+    "art": "art-8"
+  },
+  "art-9": {
+    "name": "Dragonite V",
+    "setName": "Obsidian Flames",
+    "cardNumber": "109/197",
+    "variant": "sir",
+    "grading": "raw",
+    "condition": "NM",
+    "art": "art-9"
+  },
+  "art-10": {
+    "name": "Suicune V",
+    "setName": "Evolving Skies",
+    "cardNumber": "110/197",
+    "variant": "alt_art",
+    "grading": "graded",
+    "grader": "PSA",
+    "grade": "9.5",
+    "certNumber": "DEMO-31010",
+    "art": "art-10"
+  },
+  "art-11": {
+    "name": "Sylveon V",
+    "setName": "Silver Tempest",
+    "cardNumber": "111/197",
+    "variant": "holo",
+    "grading": "raw",
+    "condition": "NM",
+    "art": "art-11"
+  },
+  "art-12": {
+    "name": "Snorlax",
+    "setName": "Paldean Fates",
+    "cardNumber": "112/197",
+    "variant": "full_art",
+    "grading": "raw",
+    "condition": "LP",
+    "art": "art-12"
+  },
+  "art-13": {
+    "name": "Miraidon ex",
+    "setName": "Obsidian Flames",
+    "cardNumber": "113/197",
+    "variant": "sir",
+    "grading": "graded",
+    "grader": "BGS",
+    "grade": "10",
+    "certNumber": "DEMO-31013",
+    "art": "art-13"
+  },
+  "art-14": {
+    "name": "Espeon V",
+    "setName": "Evolving Skies",
+    "cardNumber": "114/197",
+    "variant": "alt_art",
+    "grading": "raw",
+    "condition": "LP",
+    "art": "art-14"
+  },
+  "art-15": {
+    "name": "Leafeon V",
+    "setName": "Silver Tempest",
+    "cardNumber": "115/197",
+    "variant": "holo",
+    "grading": "raw",
+    "condition": "NM",
+    "art": "art-15"
+  },
+  "art-16": {
+    "name": "Lucario V",
+    "setName": "Paldean Fates",
+    "cardNumber": "116/197",
+    "variant": "full_art",
+    "grading": "graded",
+    "grader": "CGC",
+    "grade": "9.5",
+    "certNumber": "DEMO-31016",
+    "art": "art-16"
+  }
+}

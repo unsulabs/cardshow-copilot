@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth,raw} from './booth.mjs';
+import {readView} from '../server/http.mjs';
+import {readFileSync} from 'node:fs';
+test('GL-22 two shows and everyday reconcile, private CSV',()=>{
+ const {s,o,a,run,show,add}=booth();
+ const sell=()=>{const productId=s.get('select product_id from cards where id=?',add(10001,{name:'=SUM(123)'})).product_id;
+ run('sale.create',{lines:[{productId,qty:1}],paymentMethod:'cash'})};
+ sell();
+ run('shift.close',{countedCents:20001});run('shift.close',{countedCents:10000},a);
+ run('show.close',{showId:show});
+ sell();
+ run('lot.buy',{items:[{...raw,qty:1,weight:1,stickerPriceCents:100}],account:'due',totalCents:null});
+ run('show.open',{name:'Second',tableFeeCents:100});run('shift.open');sell();
+ const view=mode=>readView({shop:s},o,'ledger',new URLSearchParams({mode}));
+ const all=view('all');
+ assert.equal(all.net,view('everyday').net+view('visiting').net+view('booth').net);
+ assert.equal(all.pending,1);
+ assert.equal(all.details.filter(x=>x.number).length,3);
+ assert.throws(()=>run('report.export',{},a));
+ const csv=readFileSync(run('report.export').result.file,'utf8');
+ assert.match(csv,/10001/);assert.match(csv,/'=SUM/);assert.doesNotMatch(csv,/hash|token|pin|password/i);
+ s.close();
+});

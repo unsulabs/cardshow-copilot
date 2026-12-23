@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "business": {
+    "name": "Sunrise Corner Bakery",
+    "type": "bakery",
+    "currency": "USD",
+    "locale": "en-US",
+    "timezone": "America/Denver"
+  },
+  "units": [
+    "piece",
+    "pack",
+    "box",
+    "kg",
+    "g"
+  ],
+  "categories": [
+    {
+      "id": "bread",
+      "name": "Bread",
+      "defaultUnit": "piece",
+      "perishable": true,
+      "expectedShrinkPct": 5
+    },
+    {
+      "id": "pastries",
+      "name": "Pastries",
+      "defaultUnit": "piece",
+      "perishable": true,
+      "expectedShrinkPct": 8
+    },
+    {
+      "id": "cakes",
+      "name": "Cakes",
+      "defaultUnit": "box",
+      "perishable": true,
+      "expectedShrinkPct": 4
+    },
+    {
+      "id": "bulk",
+      "name": "Bulk goods",
+      "defaultUnit": "kg",
+      "perishable": false,
+      "expectedShrinkPct": 1
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "cash",
+      "label": "Cash",
+      "kind": "cash"
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "kind": "card"
+    },
+    {
+      "id": "transfer",
+      "label": "Transfer",
+      "kind": "transfer"
+    },
+    {
+      "id": "tab",
+      "label": "Tab",
+      "kind": "store_credit"
+    }
+  ],
+  "shift": {
+    "startingFloatCents": 10000,
+    "blindCount": true,
+    "discrepancyToleranceCents": 200,
+    "autoCloseWithinTolerance": true,
+    "requireNoteOverTolerance": true
+  },
+  "limits": {
+    "cashierMaxExpenseCents": 1500,
+    "cashierMaxDiscountPct": 10,
+    "cashierCanVoid": true,
+    "cashierVoidMaxCents": 1000,
+    "cashierMaxWasteCents": 1000,
+    "cashierCanReceivePurchases": true,
+    "storeCreditLimitCents": 3000,
+    "allowNegativeStock": false
+  },
+  "suppliers": [
+    {
+      "id": "mill",
+      "name": "Valley Mill",
+      "terms": {
+        "type": "net_days",
+        "days": 10
+      },
+      "leadTimeDays": 2
+    },
+    {
+      "id": "dairy",
+      "name": "Fresh Dairy",
+      "terms": {
+        "type": "cash",
+        "days": 0
+      },
+      "leadTimeDays": 1
+    },
+    {
+      "id": "eggs",
+      "name": "Egg Farm",
+      "terms": {
+        "type": "note_on_note",
+        "days": 3
+      },
+      "leadTimeDays": 1
+    }
+  ],
+  "wasteReasons": [
+    {
+      "id": "stale",
+      "label": "Stale"
+    },
+    {
+      "id": "burnt",
+      "label": "Burnt"
+    },
+    {
+      "id": "dropped",
+      "label": "Dropped"
+    }
+  ],
+  "expenseCategories": [
+    {
+      "id": "supplies",
+      "label": "Supplies"
+    },
+    {
+      "id": "utilities",
+      "label": "Utilities"
+    }
+  ],
+  "reorder": {
+    "targetDaysOfCover": 2,
+    "velocityWindowDays": 7
+  },
+  "staff": [
+    {
+      "id": "olga",
+      "name": "Olga Park",
+      "role": "owner",
+      "pin": "1111"
+    },
+    {
+      "id": "tom",
+      "name": "Tom Reed",
+      "role": "cashier",
+      "pin": "2222"
+    },
+    {
+      "id": "mia",
+      "name": "Mia Chen",
+      "role": "cashier",
+      "pin": "3333"
+    }
+  ],
+  "products": [
+    {
+      "id": "sourdough",
+      "name": "Sourdough Loaf",
+      "category": "bread",
+      "unit": "piece",
+      "priceCents": 600,
+      "costCents": 220,
+      "minStock": 5,
+      "supplier": "mill",
+      "openingStock": 40
+    },
+    {
+      "id": "baguette",
+      "name": "Baguette",
+      "category": "bread",
+      "unit": "piece",
+      "priceCents": 300,
+      "costCents": 90,
+      "minStock": 10,
+      "supplier": "mill",
+      "openingStock": 30
+    },
+    {
+      "id": "croissant",
+      "name": "Butter Croissant",
+      "category": "pastries",
+      "unit": "piece",
+      "priceCents": 350,
+      "costCents": 120,
+      "minStock": 12,
+      "supplier": "dairy",
+      "openingStock": 48
+    },
+    {
+      "id": "cookies",
+      "name": "Cookie Pack (6)",
+      "category": "pastries",
+      "unit": "pack",
+      "priceCents": 800,
+      "costCents": 300,
+      "minStock": 4,
+      "supplier": "eggs",
+      "openingStock": 20,
+      "packSize": 4
+    },
+    {
+      "id": "cake",
+      "name": "Chocolate Cake",
+      "category": "cakes",
+      "unit": "box",
+      "priceCents": 3200,
+      "costCents": 1400,
+      "minStock": 1,
+      "supplier": "eggs",
+      "openingStock": 6
+    },
+    {
+      "id": "flour",
+      "name": "Bulk Flour",
+      "category": "bulk",
+      "unit": "kg",
+      "priceCents": 250,
+      "costCents": 110,
+      "minStock": 10,
+      "supplier": "mill",
+      "openingStock": 50,
+      "packSize": 25
+    }
+  ]
+}

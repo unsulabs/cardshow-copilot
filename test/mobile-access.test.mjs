@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth,raw} from './booth.mjs';
+import {inventory} from '../server/cards.mjs';
+import {catalog} from '../server/analytics.mjs';
+test('GL-08 collection is private, documented transfer has no revenue, hold expires',()=>{
+ const {s,o,a,add,run,quote}=booth(),id=add();
+ const set=(state,actor=o)=>run('stock.access',{productId:id,state,reason:'Travel binder',minutes:10,location:'Binder 3 / 2B'},actor);
+ const sale=()=>run('sale.create',{lines:[{productId:id,qty:1}],paymentMethod:'cash'});
+ assert.throws(()=>set('personal',a));
+ set('personal');
+ assert.equal(inventory(s,a).length,0);assert.equal(inventory(s,o).length,1);
+ for(const role of ['owner','cashier'])assert(!catalog(s,role).some(x=>x.id===id));
+ assert.throws(sale);assert.throws(()=>quote(id));
+ set('available');assert.equal(inventory(s,o)[0].buy_cost_cents,6000);
+ assert.equal(s.get('SELECT count(*) n FROM sales').n,0);
+ set('trade');assert.throws(sale);quote(id,{incoming:[raw]});
+ set('reserved');assert.throws(sale);assert.throws(()=>quote(id));
+ const later=+s.clock()+660000;s.clock=()=>new Date(later);
+ assert.equal(inventory(s,a)[0].availability,'available');sale();s.close();
+});

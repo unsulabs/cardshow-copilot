@@ -1,0 +1,14 @@
+import {collector} from '../server/collector.mjs';
+import {existsSync,mkdirSync} from 'node:fs';
+import {checkDisk} from '../server/storage.mjs';
+import {join} from 'node:path';
+const [slug,owner,name,currency]=process.argv.slice(2);
+if(!/^[a-z][a-z0-9-]{1,45}$/.test(slug||''))throw Error('Usage: node scripts/new-binder.mjs folder "Owner" "Binder name" USD');
+const root=join(process.env.CARDSHOW_HOME,'data');
+checkDisk(root);
+const folder=join(root,'binder-'+slug);
+if(!existsSync(folder))mkdirSync(folder,{mode:0o700});
+checkDisk(folder);
+if(!existsSync(join(folder,'shop.db')))collector(join(folder,'shop.db'),{name,owner,currency}).close();
+process.argv=[process.execPath,'server/index.mjs','--no-agent','--port','4331','--data-dir',folder];
+await import('../server/index.mjs');

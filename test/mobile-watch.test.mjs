@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth,raw} from './booth.mjs';
+import {readView} from '../server/http.mjs';
+test('GL-11 exact edition watch, private limits and stale offer blocks',()=>{
+ const {s,a,o,run,quote,add}=booth();
+ s.clock=()=>new Date('2026-12-21T18:00:00Z');
+ const card={...raw,cardNumber:'12',variant:'holo',language:'EN'};
+ const item={...card,quantity:2,maxCents:8000,floorCents:9000,days:3};
+ const view=actor=>readView({shop:s},actor,'watch',new URLSearchParams());
+ assert.throws(()=>run('watch.add',item,a));
+ run('watch.add',item);assert.throws(()=>view(a));
+ add(10000,{...card,setName:'Other'});assert.equal(view(o).items[0].owned,0);
+ const id=add(10000,card);
+ assert.equal(view(o).items[0].owned,1);
+ const ref={...card,id:'h',marketCompCents:10000,source:'tcgplayer|123|2026-12-10|IR'};
+ s.setMeta('market_reference_v1',JSON.stringify([ref]));
+ assert.throws(()=>quote(id,{incoming:[{referenceId:'h'}],incomingCashCents:2500}),/reference/i);
+ assert.throws(()=>quote(id,{incoming:[{...card,compCents:null}],incomingCashCents:2500}));
+ assert.equal(quote(id,{incoming:[card],incomingCashCents:2500}).result.decision,'TAKE');
+ s.close();
+});

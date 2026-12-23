@@ -1,0 +1,23 @@
+{
+  "name": "cardshow-copilot",
+  "version": "0.1.0",
+  "description": "A local-first TCG binder, trade desk and show register with role-scoped OpenClaw assistants.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "binder": "node scripts/new-binder.mjs",
+    "doctor": "node scripts/binder-doctor.mjs",
+    "start": "node server/index.mjs",
+    "demo": "node server/index.mjs --demo",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "apply-profile": "node scripts/apply-business-profile.mjs",
+    "rules": "node scripts/render-operating-rules.mjs",
+    "ui-check": "node scripts/ui-check.mjs",
+    "reopen-pin-setup": "node scripts/reopen-pin-setup.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

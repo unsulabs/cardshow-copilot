@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {device,lock,unlock,receive,enqueue,outbound} from '../public/pocket.js';
+import {issue,packet,accept} from '../server/pocket.mjs';
+import {booth} from './booth.mjs';
+test('GL-27 independent encrypted offline queue and exclusive sale',async()=>{
+ const {s,o,add}=booth(),id=add(),expensive=add(60000),phone=await device();
+ const g=issue(s,o,{request:phone.request,ids:[id,expensive],role:'helper'});
+ await receive(phone,packet(s,o,g.id));
+ const buy=enqueue(phone,{kind:'buy',name:'Moon',qty:2,total:8200});
+ assert.equal(buy.state,'draft');
+ enqueue(phone,{kind:'photo',name:'Card',data:'iVBORw0KGgo='});
+ enqueue(phone,{kind:'quote',product:id,credit:4000});
+ assert.equal(enqueue(phone,{kind:'cash',product:id}).state,'allocated');
+ for(const product of [id,expensive,'missing'])assert.equal(enqueue(phone,{kind:'cash',product}).state,'draft');
+ const secret=crypto.randomUUID(),vault=await lock(phone,secret);
+ const copy=await unlock(JSON.parse(JSON.stringify(vault)),secret);
+ assert.deepEqual(copy.queue,phone.queue);
+ assert.deepEqual(accept(s,o,await outbound(copy)).queue,copy.queue);
+ assert.throws(()=>enqueue(copy,{kind:'cash',product:id},Date.parse(g.expires)));
+ s.close();
+});

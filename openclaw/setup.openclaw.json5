@@ -1,0 +1,48 @@
+// OpenClaw config for SETTING UP a shop (rendered by `sh openshell/setup.sh onboard`; __REPO__ is the repo path).
+// One agent, shop-setup, with only the onboard-booth skill. It works in the repo on this computer: it interviews the
+// owner, writes business-profile.json and operating-rules.md, and launches the shop. No sandbox is needed because it
+// never holds an assistant token; the daily owner and cashier assistants run inside OpenShell (owner/cashier configs).
+{
+  // Local gateway for this profile, so the owner can watch the conversation in OpenClaw's Control UI (browser):
+  //   openclaw gateway run    then    openclaw dashboard    → http://127.0.0.1:18789/  (loopback only).
+  // setup 18789 · owner 18790 · cashier 18791, so the three profiles can run side by side.
+  gateway: { mode: "local", port: 18789 },
+  agents: {
+    defaults: {
+      // The model this assistant thinks with (default: opencode-go/deepseek-v4.1-flash on OpenCode Go, key from OPENCODE_API_KEY). Override with SHOP_MODEL=provider/model.
+      model: { primary: "__MODEL__" },
+      sandbox: { mode: "off" },
+    },
+    entries: {
+      "shop-setup": {
+        workspace: "__REPO__",
+        skills: ["onboard-booth"],
+      },
+    },
+  },
+  // Default opencode-go/* models are built into OpenClaw natively (key from OPENCODE_API_KEY).
+  // Optional Requesty fallback: set SHOP_MODEL=requesty/nvidia/nemotron-3.5-lightning-30b-a3b + REQUESTY_API_KEY before setup.sh.
+  models: {
+    mode: "merge",
+    providers: {
+      requesty: {
+        baseUrl: "https://router.requesty.ai/v1",
+        api: "openai-completions",
+        models: [
+          {
+            id: "nvidia/nemotron-3.5-lightning-30b-a3b", // pinned to NVIDIA's free endpoint (no paid fallback)
+            name: "NVIDIA Nemotron 3.5 Lightning (free on Requesty)",
+            reasoning: true,
+            input: ["text"],
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+            contextWindow: 262144,
+            maxTokens: 16384,
+          },
+        ],
+      },
+    },
+  },
+  skills: {
+    load: { extraDirs: ["__REPO__/skills"] },
+  },
+}

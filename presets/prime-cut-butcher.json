@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "business": {
+    "name": "Prime Cut Butcher Shop",
+    "type": "butcher",
+    "currency": "USD",
+    "locale": "en-US",
+    "timezone": "America/Chicago",
+    "address": "118 Market Street (fictional)"
+  },
+  "units": [
+    "lb",
+    "kg",
+    "piece",
+    "pack"
+  ],
+  "categories": [
+    {
+      "id": "beef",
+      "name": "Beef",
+      "defaultUnit": "lb",
+      "perishable": true,
+      "expectedShrinkPct": 3
+    },
+    {
+      "id": "pork",
+      "name": "Pork",
+      "defaultUnit": "lb",
+      "perishable": true,
+      "expectedShrinkPct": 3
+    },
+    {
+      "id": "poultry",
+      "name": "Poultry",
+      "defaultUnit": "lb",
+      "perishable": true,
+      "expectedShrinkPct": 4
+    },
+    {
+      "id": "prepared",
+      "name": "Sausages & Prepared",
+      "defaultUnit": "pack",
+      "perishable": true,
+      "expectedShrinkPct": 2
+    },
+    {
+      "id": "pantry",
+      "name": "Pantry",
+      "defaultUnit": "piece",
+      "perishable": false,
+      "expectedShrinkPct": 0
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "cash",
+      "label": "Cash",
+      "kind": "cash"
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "kind": "card"
+    },
+    {
+      "id": "transfer",
+      "label": "Zelle / Transfer",
+      "kind": "transfer"
+    },
+    {
+      "id": "house",
+      "label": "House account",
+      "kind": "store_credit"
+    }
+  ],
+  "shift": {
+    "startingFloatCents": 20000,
+    "blindCount": true,
+    "discrepancyToleranceCents": 500,
+    "autoCloseWithinTolerance": true,
+    "requireNoteOverTolerance": true
+  },
+  "limits": {
+    "cashierMaxExpenseCents": 2500,
+    "cashierMaxDiscountPct": 5,
+    "cashierCanVoid": false,
+    "cashierVoidMaxCents": 0,
+    "cashierMaxWasteCents": 3000,
+    "cashierCanReceivePurchases": true,
+    "storeCreditLimitCents": 15000,
+    "allowNegativeStock": false
+  },
+  "suppliers": [
+    {
+      "id": "heartland-beef",
+      "name": "Heartland Beef Co.",
+      "terms": {
+        "type": "net_days",
+        "days": 7
+      },
+      "leadTimeDays": 2,
+      "phone": "(555) 010-2201"
+    },
+    {
+      "id": "riverside-pork",
+      "name": "Riverside Pork & Poultry",
+      "terms": {
+        "type": "note_on_note",
+        "days": 3
+      },
+      "leadTimeDays": 1,
+      "phone": "(555) 010-3302"
+    },
+    {
+      "id": "smokehouse",
+      "name": "Smokehouse Provisions",
+      "terms": {
+        "type": "net_days",
+        "days": 14
+      },
+      "leadTimeDays": 3
+    }
+  ],
+  "wasteReasons": [
+    {
+      "id": "trim",
+      "label": "Trim & fat loss"
+    },
+    {
+      "id": "expired",
+      "label": "Past sell-by"
+    },
+    {
+      "id": "damaged",
+      "label": "Dropped / damaged"
+    },
+    {
+      "id": "quality",
+      "label": "Color or quality issue"
+    }
+  ],
+  "expenseCategories": [
+    {
+      "id": "supplies",
+      "label": "Supplies & packaging"
+    },
+    {
+      "id": "cleaning",
+      "label": "Cleaning"
+    },
+    {
+      "id": "utilities",
+      "label": "Utilities"
+    },
+    {
+      "id": "repairs",
+      "label": "Repairs"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "reorder": {
+    "targetDaysOfCover": 3,
+    "velocityWindowDays": 7
+  },
+  "staff": [
+    {
+      "id": "marco",
+      "name": "Marco Rossi",
+      "role": "owner",
+      "pin": "1234"
+    },
+    {
+      "id": "dana",
+      "name": "Dana Brooks",
+      "role": "cashier",
+      "pin": "2468"
+    },
+    {
+      "id": "leo",
+      "name": "Leo Grant",
+      "role": "cashier",
+      "pin": "1357"
+    }
+  ],
+  "products": [
+    {
+      "id": "ribeye",
+      "name": "Ribeye Steak",
+      "category": "beef",
+      "unit": "lb",
+      "priceCents": 1899,
+      "costCents": 1150,
+      "minStock": 8,
+      "supplier": "heartland-beef",
+      "openingStock": 30,
+      "packSize": 1
+    },
+    {
+      "id": "ny-strip",
+      "name": "NY Strip Steak",
+      "category": "beef",
+      "unit": "lb",
+      "priceCents": 1649,
+      "costCents": 980,
+      "minStock": 8,
+      "supplier": "heartland-beef",
+      "openingStock": 28,
+      "packSize": 1
+    },
+    {
+      "id": "tenderloin",
+      "name": "Beef Tenderloin",
+      "category": "beef",
+      "unit": "lb",
+      "priceCents": 2999,
+      "costCents": 1900,
+      "minStock": 4,
+      "supplier": "heartland-beef",
+      "openingStock": 14,
+      "packSize": 1
+    },
+    {
+      "id": "ground-beef",
+      "name": "Ground Beef 80/20",
+      "category": "beef",
+      "unit": "lb",
+      "priceCents": 599,
+      "costCents": 340,
+      "minStock": 15,
+      "supplier": "heartland-beef",
+      "openingStock": 60,
+      "packSize": 5
+    },
+    {
+      "id": "chuck-roast",
+      "name": "Chuck Roast",
+      "category": "beef",
+      "unit": "lb",
+      "priceCents": 849,
+      "costCents": 510,
+      "minStock": 8,
+      "supplier": "heartland-beef",
+      "openingStock": 30,
+      "packSize": 1
+    },
+    {
+      "id": "brisket",
+      "name": "Whole Brisket",
+      "category": "beef",
+      "unit": "lb",
+      "priceCents": 799,
+      "costCents": 490,
+      "minStock": 10,
+      "supplier": "heartland-beef",
+      "openingStock": 40,
+      "packSize": 1
+    },
+    {
+      "id": "short-ribs",
+      "name": "Beef Short Ribs",
+      "category": "beef",
+      "unit": "lb",
+      "priceCents": 1099,
+      "costCents": 680,
+      "minStock": 6,
+      "supplier": "heartland-beef",
+      "openingStock": 24,
+      "packSize": 1
+    },
+    {
+      "id": "pork-chops",
+      "name": "Bone-in Pork Chops",
+      "category": "pork",
+      "unit": "lb",
+      "priceCents": 549,
+      "costCents": 290,
+      "minStock": 10,
+      "supplier": "riverside-pork",
+      "openingStock": 40,
+      "packSize": 1
+    },
+    {
+      "id": "pork-shoulder",
+      "name": "Pork Shoulder",
+      "category": "pork",
+      "unit": "lb",
+      "priceCents": 399,
+      "costCents": 195,
+      "minStock": 10,
+      "supplier": "riverside-pork",
+      "openingStock": 40,
+      "packSize": 1
+    },
+    {
+      "id": "baby-backs",
+      "name": "Baby Back Ribs",
+      "category": "pork",
+      "unit": "lb",
+      "priceCents": 749,
+      "costCents": 420,
+      "minStock": 8,
+      "supplier": "riverside-pork",
+      "openingStock": 30,
+      "packSize": 1
+    },
+    {
+      "id": "chicken-thighs",
+      "name": "Chicken Thighs",
+      "category": "poultry",
+      "unit": "lb",
+      "priceCents": 349,
+      "costCents": 180,
+      "minStock": 12,
+      "supplier": "riverside-pork",
+      "openingStock": 45,
+      "packSize": 1
+    },
+    {
+      "id": "whole-chicken",
+      "name": "Whole Chicken",
+      "category": "poultry",
+      "unit": "lb",
+      "priceCents": 299,
+      "costCents": 155,
+      "minStock": 15,
+      "supplier": "riverside-pork",
+      "openingStock": 55,
+      "packSize": 1
+    },
+    {
+      "id": "bacon",
+      "name": "Thick-cut Bacon (1 lb)",
+      "category": "prepared",
+      "unit": "pack",
+      "priceCents": 899,
+      "costCents": 510,
+      "minStock": 8,
+      "supplier": "smokehouse",
+      "openingStock": 30,
+      "packSize": 6
+    },
+    {
+      "id": "italian-sausage",
+      "name": "Italian Sausage (4 links)",
+      "category": "prepared",
+      "unit": "pack",
+      "priceCents": 699,
+      "costCents": 360,
+      "minStock": 8,
+      "supplier": "smokehouse",
+      "openingStock": 30,
+      "packSize": 6
+    },
+    {
+      "id": "beef-jerky",
+      "name": "Beef Jerky (8 oz)",
+      "category": "prepared",
+      "unit": "pack",
+      "priceCents": 999,
+      "costCents": 550,
+      "minStock": 5,
+      "supplier": "smokehouse",
+      "openingStock": 20,
+      "packSize": 6
+    },
+    {
+      "id": "bbq-rub",
+      "name": "House BBQ Rub",
+      "category": "pantry",
+      "unit": "piece",
+      "priceCents": 799,
+      "costCents": 320,
+      "minStock": 4,
+      "supplier": "smokehouse",
+      "openingStock": 18,
+      "packSize": 6
+    }
+  ]
+}

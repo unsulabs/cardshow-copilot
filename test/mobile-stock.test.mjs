@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth} from './booth.mjs';
+import {readView} from '../server/http.mjs';
+const etb={name:'Aurora',setName:'North',sku:'N-1',format:'ETB',seal:'intact',units:9,qty:3,storageSlot:'Box 3',buyCostCents:4000,stickerPriceCents:6000};
+test('GL-05 sealed lot and unique copies share a single stock ledger',()=>{
+ const {s,add,run,o,a}=booth();
+ const x=add(),y=add(10000,{buyCostCents:8000});
+ assert.notEqual(x,y);
+ const slab={grading:'graded',condition:null,grader:'PSA',grade:'9',certNumber:'A10'};
+ add(10000,slab);assert.throws(()=>add(10000,slab));
+ for(const qty of [0,-1,1.5])assert.throws(()=>run('sealed.buy',{...etb,qty}));
+ assert.throws(()=>run('sealed.buy',etb,a));
+ const id=run('sealed.buy',etb).result.productId;
+ const view=actor=>readView({shop:s},actor,'sealed',new URLSearchParams())[0];
+ assert.equal(view(o).qty,3);assert.equal(view(o).cost_cents,4000);
+ assert.equal(view(a).cost_cents,undefined);
+ const sell=qty=>run('sale.create',{lines:[{productId:id,qty}],paymentMethod:'cash'},a);
+ assert.throws(()=>sell(.5));sell(1);assert.equal(view(o).qty,2);assert.throws(()=>sell(3));
+ assert.equal(s.get('SELECT count(*) n FROM catalog_units').n,4);
+ s.close();
+});

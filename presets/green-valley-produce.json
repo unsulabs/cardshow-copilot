@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "business": {
+    "name": "Green Valley Produce Market",
+    "type": "fruit & produce",
+    "currency": "USD",
+    "locale": "en-US",
+    "timezone": "America/Los_Angeles",
+    "address": "42 Orchard Lane (fictional)"
+  },
+  "units": [
+    "kg",
+    "g",
+    "bunch",
+    "box",
+    "piece"
+  ],
+  "categories": [
+    {
+      "id": "fruit",
+      "name": "Fruit",
+      "defaultUnit": "kg",
+      "perishable": true,
+      "expectedShrinkPct": 6
+    },
+    {
+      "id": "vegetables",
+      "name": "Vegetables",
+      "defaultUnit": "kg",
+      "perishable": true,
+      "expectedShrinkPct": 5
+    },
+    {
+      "id": "greens",
+      "name": "Greens & Herbs",
+      "defaultUnit": "bunch",
+      "perishable": true,
+      "expectedShrinkPct": 8
+    },
+    {
+      "id": "berries",
+      "name": "Berries",
+      "defaultUnit": "box",
+      "perishable": true,
+      "expectedShrinkPct": 7
+    },
+    {
+      "id": "pantry",
+      "name": "Eggs & Pantry",
+      "defaultUnit": "piece",
+      "perishable": false,
+      "expectedShrinkPct": 1
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "cash",
+      "label": "Cash",
+      "kind": "cash"
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "kind": "card"
+    },
+    {
+      "id": "transfer",
+      "label": "Bank transfer",
+      "kind": "transfer"
+    },
+    {
+      "id": "tab",
+      "label": "Customer tab",
+      "kind": "store_credit"
+    }
+  ],
+  "shift": {
+    "startingFloatCents": 15000,
+    "blindCount": true,
+    "discrepancyToleranceCents": 300,
+    "autoCloseWithinTolerance": true,
+    "requireNoteOverTolerance": true
+  },
+  "limits": {
+    "cashierMaxExpenseCents": 2000,
+    "cashierMaxDiscountPct": 10,
+    "cashierCanVoid": true,
+    "cashierVoidMaxCents": 1000,
+    "cashierMaxWasteCents": 1500,
+    "cashierCanReceivePurchases": true,
+    "storeCreditLimitCents": 6000,
+    "allowNegativeStock": false
+  },
+  "suppliers": [
+    {
+      "id": "sunrise-farms",
+      "name": "Sunrise Farms Co-op",
+      "terms": {
+        "type": "cash",
+        "days": 0
+      },
+      "leadTimeDays": 1,
+      "phone": "(555) 014-1100"
+    },
+    {
+      "id": "valley-wholesale",
+      "name": "Valley Wholesale Produce",
+      "terms": {
+        "type": "net_days",
+        "days": 7
+      },
+      "leadTimeDays": 1,
+      "phone": "(555) 014-2200"
+    },
+    {
+      "id": "hilltop-eggs",
+      "name": "Hilltop Eggs & Pantry",
+      "terms": {
+        "type": "net_days",
+        "days": 14
+      },
+      "leadTimeDays": 2
+    }
+  ],
+  "wasteReasons": [
+    {
+      "id": "spoiled",
+      "label": "Spoiled / overripe"
+    },
+    {
+      "id": "bruised",
+      "label": "Bruised or damaged"
+    },
+    {
+      "id": "wilted",
+      "label": "Wilted"
+    },
+    {
+      "id": "pests",
+      "label": "Pests or mold"
+    }
+  ],
+  "expenseCategories": [
+    {
+      "id": "bags",
+      "label": "Bags & packaging"
+    },
+    {
+      "id": "ice",
+      "label": "Ice"
+    },
+    {
+      "id": "cleaning",
+      "label": "Cleaning"
+    },
+    {
+      "id": "utilities",
+      "label": "Utilities"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "reorder": {
+    "targetDaysOfCover": 2,
+    "velocityWindowDays": 7
+  },
+  "staff": [
+    {
+      "id": "ana",
+      "name": "Ana Morales",
+      "role": "owner",
+      "pin": "1234"
+    },
+    {
+      "id": "sam",
+      "name": "Sam Lee",
+      "role": "cashier",
+      "pin": "2468"
+    },
+    {
+      "id": "priya",
+      "name": "Priya Shah",
+      "role": "cashier",
+      "pin": "1357"
+    }
+  ],
+  "products": [
+    {
+      "id": "bananas",
+      "name": "Bananas",
+      "category": "fruit",
+      "unit": "kg",
+      "priceCents": 149,
+      "costCents": 70,
+      "minStock": 10,
+      "supplier": "valley-wholesale",
+      "openingStock": 40,
+      "packSize": 1
+    },
+    {
+      "id": "gala-apples",
+      "name": "Gala Apples",
+      "category": "fruit",
+      "unit": "kg",
+      "priceCents": 329,
+      "costCents": 170,
+      "minStock": 8,
+      "supplier": "valley-wholesale",
+      "openingStock": 30,
+      "packSize": 1
+    },
+    {
+      "id": "oranges",
+      "name": "Navel Oranges",
+      "category": "fruit",
+      "unit": "kg",
+      "priceCents": 249,
+      "costCents": 110,
+      "minStock": 8,
+      "supplier": "valley-wholesale",
+      "openingStock": 30,
+      "packSize": 1
+    },
+    {
+      "id": "lemons",
+      "name": "Lemons",
+      "category": "fruit",
+      "unit": "kg",
+      "priceCents": 349,
+      "costCents": 160,
+      "minStock": 4,
+      "supplier": "valley-wholesale",
+      "openingStock": 12,
+      "packSize": 1
+    },
+    {
+      "id": "avocados",
+      "name": "Hass Avocados",
+      "category": "fruit",
+      "unit": "piece",
+      "priceCents": 125,
+      "costCents": 62,
+      "minStock": 30,
+      "supplier": "valley-wholesale",
+      "openingStock": 120,
+      "packSize": 10
+    },
+    {
+      "id": "mangoes",
+      "name": "Ataulfo Mangoes",
+      "category": "fruit",
+      "unit": "piece",
+      "priceCents": 150,
+      "costCents": 70,
+      "minStock": 20,
+      "supplier": "valley-wholesale",
+      "openingStock": 80,
+      "packSize": 10
+    },
+    {
+      "id": "tomatoes",
+      "name": "Vine Tomatoes",
+      "category": "vegetables",
+      "unit": "kg",
+      "priceCents": 299,
+      "costCents": 140,
+      "minStock": 8,
+      "supplier": "sunrise-farms",
+      "openingStock": 30,
+      "packSize": 1
+    },
+    {
+      "id": "potatoes",
+      "name": "Russet Potatoes",
+      "category": "vegetables",
+      "unit": "kg",
+      "priceCents": 129,
+      "costCents": 55,
+      "minStock": 15,
+      "supplier": "valley-wholesale",
+      "openingStock": 50,
+      "packSize": 5
+    },
+    {
+      "id": "onions",
+      "name": "Yellow Onions",
+      "category": "vegetables",
+      "unit": "kg",
+      "priceCents": 149,
+      "costCents": 60,
+      "minStock": 10,
+      "supplier": "valley-wholesale",
+      "openingStock": 40,
+      "packSize": 5
+    },
+    {
+      "id": "carrots",
+      "name": "Carrots",
+      "category": "vegetables",
+      "unit": "kg",
+      "priceCents": 179,
+      "costCents": 75,
+      "minStock": 6,
+      "supplier": "sunrise-farms",
+      "openingStock": 25,
+      "packSize": 1
+    },
+    {
+      "id": "bell-peppers",
+      "name": "Bell Peppers",
+      "category": "vegetables",
+      "unit": "kg",
+      "priceCents": 499,
+      "costCents": 260,
+      "minStock": 4,
+      "supplier": "sunrise-farms",
+      "openingStock": 15,
+      "packSize": 1
+    },
+    {
+      "id": "cilantro",
+      "name": "Cilantro",
+      "category": "greens",
+      "unit": "bunch",
+      "priceCents": 99,
+      "costCents": 35,
+      "minStock": 20,
+      "supplier": "sunrise-farms",
+      "openingStock": 60,
+      "packSize": 10
+    },
+    {
+      "id": "kale",
+      "name": "Kale",
+      "category": "greens",
+      "unit": "bunch",
+      "priceCents": 249,
+      "costCents": 110,
+      "minStock": 10,
+      "supplier": "sunrise-farms",
+      "openingStock": 30,
+      "packSize": 10
+    },
+    {
+      "id": "romaine",
+      "name": "Romaine Hearts",
+      "category": "greens",
+      "unit": "piece",
+      "priceCents": 199,
+      "costCents": 95,
+      "minStock": 12,
+      "supplier": "sunrise-farms",
+      "openingStock": 36,
+      "packSize": 6
+    },
+    {
+      "id": "strawberries",
+      "name": "Strawberries (1 lb box)",
+      "category": "berries",
+      "unit": "box",
+      "priceCents": 449,
+      "costCents": 230,
+      "minStock": 10,
+      "supplier": "sunrise-farms",
+      "openingStock": 36,
+      "packSize": 6
+    },
+    {
+      "id": "eggs",
+      "name": "Free-range Eggs (dozen)",
+      "category": "pantry",
+      "unit": "box",
+      "priceCents": 549,
+      "costCents": 340,
+      "minStock": 10,
+      "supplier": "hilltop-eggs",
+      "openingStock": 40,
+      "packSize": 12
+    }
+  ]
+}

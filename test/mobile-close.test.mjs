@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Shop} from '../server/shop.mjs';
+import {loadPreset} from '../server/demo.mjs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {mkdtempSync} from 'node:fs';
+import {booth} from './booth.mjs';
+test('GL-21 no sale day, immutable after restart',()=>{
+ const file=join(mkdtempSync(join(tmpdir(),'day-')),'test.db');
+ let s=Shop.create(file,loadPreset('kanto-vault-collectibles'));
+ const o={...s.staffList().find(x=>x.role==='owner'),channel:'ui'};
+ const close=()=>s.execute(o,{type:'day.close'}).result;
+ assert.equal(close().net,0);
+ assert.throws(close,/already/);
+ const report=s.get('select snapshot from daily_close').snapshot;
+ s.close();s=Shop.open(file);
+ assert.equal(s.get('select snapshot from daily_close').snapshot,report);
+ assert.throws(()=>s.run("update daily_close set snapshot='{}'"));
+ s.close();
+});
+test('GL-21 pending checkout blocks close, helper count is blind',()=>{
+ const {s,run,a,show}=booth();
+ assert.throws(()=>run('day.close'),/shift|show/i);
+ run('shift.close',{countedCents:9800,note:'short'});
+ const r=run('shift.close',{countedCents:10000},a).result;
+ assert.equal(r.expectedCents,undefined);
+ s.run("INSERT INTO checkout_intents VALUES(?,?,?,?,'open',?)",'uncertain','x','owner','{}',s.nowIso());
+ assert.throws(()=>run('show.close',{showId:show}),/checkout/i);
+ s.close();
+});

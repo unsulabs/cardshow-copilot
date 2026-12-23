@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth} from './booth.mjs';
+import {Shop} from '../server/shop.mjs';
+import {mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const sale=id=>({type:'sale.create',commandId:'ui-test-1234',paymentMethod:'cash',lines:[{productId:id,qty:1}]});
+test('GL-03 direct assistant checkout returns status to same person only',()=>{
+ const {s,o,a,add}=booth(),cmd=sale(add());
+ const agent={...a,channel:'agent'};
+ s.execute(agent,cmd);
+ assert.deepEqual(s.intentStatus(a,cmd.commandId),{status:'done'});
+ assert.equal(s.intentStatus(o,cmd.commandId),null);
+ assert(s.execute(a,cmd).replayed);
+ s.close();
+});
+test('GL-03 interrupted checkout recovers before and after commit, once',()=>{
+ const {s,o,a,add}=booth(),cmd=sale(add());
+ s.stageIntent(o,cmd);
+ assert.deepEqual(s.pendingIntent(o).command,cmd);
+ assert.equal(s.pendingIntent(a),null);
+ assert.throws(()=>s.stageIntent(o,{...cmd,commandId:'ui-other-1234'}));
+ assert.throws(()=>s.execute(o,{...cmd,paymentMethod:'card'}));
+ const receipt=s.execute(o,cmd);
+ const copy=join(mkdtempSync(join(tmpdir(),'reconnect-')),'copy.db');
+ s.db.exec("VACUUM INTO '"+copy.replaceAll("'","''")+"'");
+ const restored=Shop.open(copy);
+ assert.deepEqual(restored.pendingIntent(o).receipt,receipt);
+ assert.equal(restored.execute(o,cmd).replayed,true);
+ assert.equal(restored.get('SELECT count(*) n FROM sales').n,1);
+ assert.throws(()=>restored.execute(a,cmd));
+ assert.equal(restored.intentStatus(a,cmd.commandId),null);
+ assert.equal(restored.intentStatus({...o,channel:'agent'},cmd.commandId).status,'done');
+ assert.throws(()=>restored.finishIntent(a,cmd.commandId,'ack'));
+ restored.finishIntent(o,cmd.commandId,'ack');
+ assert.equal(restored.pendingIntent(o),null);
+ restored.close();s.close();
+});
+test('GL-03 cancelled draft cannot be charged by late delivery',()=>{
+ const {s,o,add}=booth(),cmd=sale(add());
+ s.stageIntent(o,cmd);s.finishIntent(o,cmd.commandId,'cancel');
+ assert.throws(()=>s.execute(o,cmd));assert.equal(s.get('SELECT count(*) n FROM sales').n,0);s.close();
+});

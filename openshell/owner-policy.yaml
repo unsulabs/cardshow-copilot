@@ -1,0 +1,69 @@
+# OpenShell sandbox policy: OWNER assistant for Shopkeeper's Copilot.
+# Everything not listed here is denied (OpenShell is default-deny).
+#   ALLOW  owner routes on the shop's agent door: full reads (margins, leaks, payables, audit)
+#          and proposals that wait for the owner's confirmation in the app (and nothing else)
+#   DENY   the human app (approvals, backups, restore, demo reset, assistant tokens), the shop's files,
+#          and every other destination on the internet.
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  # The shop's database, backups and credentials live on the host in .shop-data/ and are never
+  # mounted here. Inside the sandbox the assistant can read system files and its skills, and
+  # write only its own scratch space.
+  read_only: [/usr, /lib, /etc, /proc, /dev/urandom, /opt/shopkeeper]
+  read_write: [/sandbox, /tmp, /dev/null]
+
+landlock:
+  compatibility: hard_requirement
+
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+
+network_policies:
+  shop_owner_door:
+    name: shop-owner-door
+    endpoints:
+      - host: host.openshell.internal
+        port: 4175
+        protocol: rest
+        enforcement: enforce
+        credential_binding:
+          provider: shop-owner-token
+        rules:
+          - allow: { method: GET, path: /api/agent/health }
+          - allow: { method: GET, path: /api/agent/owner/** }
+          - allow: { method: POST, path: /api/agent/owner/purchases }
+          - allow: { method: POST, path: /api/agent/owner/waste }
+          - allow: { method: POST, path: /api/agent/owner/expenses }
+          - allow: { method: POST, path: /api/agent/owner/sales }
+          - allow: { method: POST, path: /api/agent/owner/sales/void }
+          - allow: { method: POST, path: /api/agent/owner/customers }
+          - allow: { method: POST, path: /api/agent/owner/customer-payments }
+          - allow: { method: POST, path: /api/agent/owner/shift/open }
+          - allow: { method: POST, path: /api/agent/owner/shift/close-proposal }
+          - allow: { method: POST, path: /api/agent/owner/preview }
+          - allow: { method: POST, path: /api/agent/owner/proposals/* }
+          - allow: { method: POST, path: /api/agent/owner/cards/intake }
+          - allow: { method: POST, path: /api/agent/owner/binder }
+          - allow: { method: POST, path: /api/agent/owner/trades/quote }
+          - allow: { method: POST, path: /api/agent/owner/trades/complete }
+          - allow: { method: POST, path: /api/agent/owner/shows/open }
+          - allow: { method: POST, path: /api/agent/owner/shows/close-proposal }
+        deny_rules:
+          # Listing what waits for the owner (GET /api/agent/owner/approvals) is fine; acting on one is not.
+          - { method: "*", path: "/api/agent/*/approvals/*" }
+          - { method: "*", path: "/api/agent/*/approvals/*/**" }
+          - { method: POST, path: "/api/agent/*/approvals" }
+          - { method: "*", path: "/api/agent/*/backup" }
+          - { method: "*", path: "/api/agent/*/restore" }
+          - { method: "*", path: "/api/agent/*/agent-tokens" }
+          - { method: "*", path: "/api/agent/*/demo/**" }
+          - { method: DELETE, path: /api/agent/** }
+    binaries:
+      - path: /usr/bin/curl
+
+  # No model API here on purpose: OpenClaw calls the model (e.g. OpenCode Go) from the host, and only the
+  # assistant's tool commands run in this sandbox. So nothing in here can reach a model provider or any
+  # other host on the internet; the shop's own door above is the only way out.

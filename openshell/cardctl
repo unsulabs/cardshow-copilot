@@ -1,0 +1,73 @@
+#!/bin/sh
+# cardctl: the only tool an OpenClaw assistant needs to work a Shopkeeper's Copilot shop.
+# It talks to the shop's agent door with the assistant's own token. It never reads the database.
+#
+#   SHOP_URL          explicit local agent door
+#   SHOP_ROLE         cashier | owner (must match the token)
+#   SHOP_AGENT_TOKEN  the assistant token. Under OpenShell this is a placeholder that the
+#                     sandbox proxy swaps for the real token only on the shop's own routes.
+#
+#   cardctl health
+#   cardctl get  <route> [query]        e.g. cardctl get catalog   |  cardctl get analytics/margin days=7
+#   cardctl post <route> '<json>'       e.g. cardctl post sales '{"lines":[{"productId":"card-id","qty":1}],"paymentMethod":"cash"}'
+#   cardctl preview '<json with type>'  dry run: shows the effect and whether the owner must approve
+#   cardctl routes                      list the routes for this role
+set -eu
+URL="${SHOP_URL:-}"
+ROLE="${SHOP_ROLE:-}"
+case "${1:-help}" in
+help|-h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+routes) ;;
+*)
+case "$URL" in http://host.openshell.internal:*|http://127.0.0.1:*|http://localhost:*) ;; *) exit 2 ;; esac
+port=${URL##*:}
+case "$port" in ''|0*|*[!0-9]*) exit 2 ;; esac
+[ "$port" -le 65535 ] || exit 2
+target="${SHOP_DEMO_PRESET:-}"
+case "$target" in
+  kanto-vault-collectibles|binder-boosters-weekend|midwest-slab-exchange)
+    case "$port" in 4174|4175) exit 2 ;; esac ;;
+  '') [ -z "${CARDSHOW_REHEARSAL:-}" ] || exit 2 ;;
+  *) exit 2 ;;
+esac
+if [ -n "$target" ]; then
+  curl() { command curl -H "X-CardShow-Demo: $target" "$@"; }
+fi
+;;
+esac
+case "$ROLE" in cashier|owner) ;; *) echo '{"error":{"code":"bad_role","message":"SHOP_ROLE must be cashier or owner"}}'; exit 2 ;; esac
+AUTH="Authorization: Bearer ${SHOP_AGENT_TOKEN:-missing}"
+req() { # method path [body]
+  if [ $# -ge 3 ]; then
+    curl -sS --max-time 20 -X "$1" -H "$AUTH" -H 'Content-Type: application/json' --data-binary "$3" -w '\n' "$URL$2"
+  else
+    curl -sS --max-time 20 -X "$1" -H "$AUTH" -w '\n' "$URL$2"
+  fi
+}
+cmd="${1:-help}"; [ $# -gt 0 ] && shift
+case "$cmd" in
+  cards) exec "$0" get cards "$@" ;;
+  quote) exec "$0" post trades/quote "$@" ;;
+  sell) exec "$0" post sales "$@" ;;
+  pnl) exec "$0" get shows/pnl "show=${1:-}" ;;
+  health)  curl -sS --max-time 10 -w '\n' "$URL/api/agent/health" ;;
+  get)     [ $# -ge 1 ] || { echo 'usage: cardctl get <route> [query]'; exit 2; }
+           q=""; [ $# -ge 2 ] && q="?$2"; req GET "/api/agent/$ROLE/$1$q" ;;
+  post)    [ $# -ge 2 ] || { echo "usage: cardctl post <route> '<json>'"; exit 2; }
+           req POST "/api/agent/$ROLE/$1" "$2" ;;
+  preview) [ $# -ge 1 ] || { echo "usage: cardctl preview '<json with type>'"; exit 2; }
+           req POST "/api/agent/$ROLE/preview" "$1" ;;
+  routes)
+    if [ "$ROLE" = cashier ]; then
+      echo 'GET  me catalog shift sales customers rules options cards trades market checkout-status'
+      echo 'POST sales sales/void-request expenses shift/open shift/close-proposal customers preview cards/intake-proposal trades/quote trades/propose'
+    else
+      echo 'GET  me binder dashboard catalog shift shifts sales waste expenses payables purchases purchase-orders suppliers customers approvals checkout-status'
+      echo '     audit audit/verify rules options profile analytics/margin analytics/shrinkage analytics/discrepancies analytics/leaks'
+      echo '     analytics/slow-movers analytics/low-stock reorder reports/daily reports/weekly market cards/attachments cards cards/cost trades shows shows/pnl'
+      echo 'POST binder purchases waste expenses sales sales/void customers customer-payments shift/open shift/close-proposal preview'
+      echo '     proposals/price-change proposals/supplier-payment proposals/purchase-order proposals/stock-count proposals/product proposals/settings cards/intake trades/quote trades/complete proposals/card-update proposals/trade-rules shows/open shows/close-proposal'
+    fi ;;
+  help|-h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown command: $cmd (try cardctl help)"; exit 2 ;;
+esac

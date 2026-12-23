@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth,raw} from './booth.mjs';
+import {catalog} from '../server/analytics.mjs';
+test('GL-09 ETB breaks into nine boosters and one promo, unchanged total cost and no double open',()=>{
+ const {s,run,a}=booth();
+ const value=()=>catalog(s,'owner').reduce((n,p)=>n+p.stockValueCents,0);
+ const initial=value();
+ const product={name:'Aura',format:'ETB',setName:'Sky',qty:2,seal:'intact',units:9,buyCostCents:4000,stickerPriceCents:6000};
+ const id=run('sealed.buy',product).result.productId;
+ assert.equal(value()-initial,8000);
+ const contents=[{...product,format:'Booster pack',units:1,qty:9,stickerPriceCents:600},{...raw,qty:1,stickerPriceCents:800}];
+ const cmd={productId:id,unit:1,items:contents,commandId:'opening-test-001'};
+ assert.throws(()=>run('sealed.open',cmd,a));
+ assert.throws(()=>run('sealed.open',{...cmd,items:[...contents,{qty:1}]}));
+ assert.equal(s.stockOf(id),2);
+ const result=run('sealed.open',cmd);
+ assert.equal(result.result.units,10);
+ assert(run('sealed.open',cmd).replayed);
+ assert.throws(()=>run('sealed.open',{...cmd,commandId:'opening-test-002'}));
+ assert.equal(s.stockOf(id),1);
+ const children=s.all('SELECT product_id,unit_cost_cents,qty FROM stock_moves WHERE ref_id=? AND qty>0',result.result.lotId);
+ assert.equal(children.reduce((n,x)=>n+x.qty,0),10);
+ assert(children.every(x=>x.unit_cost_cents===400));
+ assert.equal(value()-initial,8000);
+ assert.equal(s.get('SELECT SUM(amount) n FROM activity').n,-8000);
+ s.close();
+});

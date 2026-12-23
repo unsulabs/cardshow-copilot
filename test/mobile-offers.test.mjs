@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {booth,raw} from './booth.mjs';
+test('GL-16 cap, approval binding, release and last unit concurrency',()=>{
+ const {s,o,a,add,run,quote}=booth(),cap=s.profile.trade.helperCapCents;
+ const offer={incoming:[{...raw,compCents:120000}]};
+ assert.equal(quote(add(cap),offer,a).result.status,'quoted');
+ const id=add(cap+1),t=quote(id,{...offer,reserve:true},a);
+ assert.equal(t.result.status,'pending_owner');
+ const sale=()=>run('sale.create',{lines:[{productId:id,qty:1}],paymentMethod:'cash'});
+ assert.throws(sale);
+ s.decideApproval(o,t.approvalId,'approve');
+ assert.throws(()=>run('trade.complete',{tradeId:t.result.id,incomingCashCents:1},a));
+ run('trade.complete',{tradeId:t.result.id},a);
+ assert.throws(sale);assert.equal(s.get('SELECT count(*) n FROM sales').n,1);
+ const id2=add(60000),q=quote(id2,{...offer,reserve:true},a);
+ s.decideApproval(o,q.approvalId,'reject');
+ run('sale.create',{lines:[{productId:id2,qty:1}],paymentMethod:'cash'});
+ s.close();
+});
+test('GL-16 stale rules, invalidated counter and expired offer block settlement',()=>{
+ const {s,add,quote,run}=booth(),id=add(),q=quote(id,{reserve:true}).result;
+ const revised=run('trade.quote',{counterOf:q.id}).result;
+ assert.throws(()=>run('trade.complete',{tradeId:q.id}));
+ const original=s.profile.trade;
+ run('trade.rules',{...original,helperCapCents:original.helperCapCents+1});
+ assert.throws(()=>run('trade.complete',{tradeId:revised.id}));
+ const next=quote(id,{incomingCashCents:2500}).result;
+ const later=+s.clock()+3600000;s.clock=()=>new Date(later);
+ assert.throws(()=>run('trade.complete',{tradeId:next.id}));
+ s.close();
+});

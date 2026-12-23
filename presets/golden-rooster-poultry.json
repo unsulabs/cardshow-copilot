@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "business": {
+    "name": "Golden Rooster Poultry Shop",
+    "type": "poultry",
+    "currency": "MXN",
+    "locale": "en-US",
+    "timezone": "America/Mexico_City",
+    "address": "Av. Juárez 210, Guadalajara (fictional)"
+  },
+  "units": [
+    "kg",
+    "g",
+    "piece",
+    "box",
+    "pack"
+  ],
+  "categories": [
+    {
+      "id": "whole",
+      "name": "Whole Chicken",
+      "defaultUnit": "kg",
+      "perishable": true,
+      "expectedShrinkPct": 3
+    },
+    {
+      "id": "cuts",
+      "name": "Chicken Cuts",
+      "defaultUnit": "kg",
+      "perishable": true,
+      "expectedShrinkPct": 4
+    },
+    {
+      "id": "marinated",
+      "name": "Marinated & Ready",
+      "defaultUnit": "kg",
+      "perishable": true,
+      "expectedShrinkPct": 6
+    },
+    {
+      "id": "eggs",
+      "name": "Eggs",
+      "defaultUnit": "box",
+      "perishable": false,
+      "expectedShrinkPct": 1
+    },
+    {
+      "id": "extras",
+      "name": "Extras",
+      "defaultUnit": "piece",
+      "perishable": false,
+      "expectedShrinkPct": 0
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "cash",
+      "label": "Cash",
+      "kind": "cash"
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "kind": "card"
+    },
+    {
+      "id": "spei",
+      "label": "SPEI transfer",
+      "kind": "transfer"
+    },
+    {
+      "id": "fiado",
+      "label": "Store credit (fiado)",
+      "kind": "store_credit"
+    }
+  ],
+  "shift": {
+    "startingFloatCents": 100000,
+    "blindCount": true,
+    "discrepancyToleranceCents": 2000,
+    "autoCloseWithinTolerance": true,
+    "requireNoteOverTolerance": true
+  },
+  "limits": {
+    "cashierMaxExpenseCents": 30000,
+    "cashierMaxDiscountPct": 5,
+    "cashierCanVoid": false,
+    "cashierVoidMaxCents": 0,
+    "cashierMaxWasteCents": 20000,
+    "cashierCanReceivePurchases": true,
+    "storeCreditLimitCents": 50000,
+    "allowNegativeStock": false
+  },
+  "suppliers": [
+    {
+      "id": "granja-san-isidro",
+      "name": "Granja San Isidro",
+      "terms": {
+        "type": "note_on_note",
+        "days": 1
+      },
+      "leadTimeDays": 1,
+      "phone": "33 5550 1100"
+    },
+    {
+      "id": "huevo-dorado",
+      "name": "Huevo Dorado",
+      "terms": {
+        "type": "net_days",
+        "days": 7
+      },
+      "leadTimeDays": 2
+    },
+    {
+      "id": "abarrotes-centro",
+      "name": "Abarrotes del Centro",
+      "terms": {
+        "type": "cash",
+        "days": 0
+      },
+      "leadTimeDays": 1
+    }
+  ],
+  "wasteReasons": [
+    {
+      "id": "expired",
+      "label": "Past freshness"
+    },
+    {
+      "id": "temperature",
+      "label": "Cold chain issue"
+    },
+    {
+      "id": "damaged",
+      "label": "Damaged"
+    },
+    {
+      "id": "trim",
+      "label": "Trim loss"
+    }
+  ],
+  "expenseCategories": [
+    {
+      "id": "ice",
+      "label": "Ice"
+    },
+    {
+      "id": "gas",
+      "label": "Gas & fuel"
+    },
+    {
+      "id": "bags",
+      "label": "Bags & trays"
+    },
+    {
+      "id": "cleaning",
+      "label": "Cleaning"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "reorder": {
+    "targetDaysOfCover": 1.5,
+    "velocityWindowDays": 7
+  },
+  "staff": [
+    {
+      "id": "rosa",
+      "name": "Rosa Jiménez",
+      "role": "owner",
+      "pin": "1234"
+    },
+    {
+      "id": "luis",
+      "name": "Luis Ortega",
+      "role": "cashier",
+      "pin": "2468"
+    },
+    {
+      "id": "carmen",
+      "name": "Carmen Ruiz",
+      "role": "cashier",
+      "pin": "1357"
+    }
+  ],
+  "products": [
+    {
+      "id": "whole-chicken",
+      "name": "Whole Chicken",
+      "category": "whole",
+      "unit": "kg",
+      "priceCents": 6900,
+      "costCents": 4800,
+      "minStock": 20,
+      "supplier": "granja-san-isidro",
+      "openingStock": 60,
+      "packSize": 1
+    },
+    {
+      "id": "breast",
+      "name": "Chicken Breast",
+      "category": "cuts",
+      "unit": "kg",
+      "priceCents": 13900,
+      "costCents": 9800,
+      "minStock": 10,
+      "supplier": "granja-san-isidro",
+      "openingStock": 30,
+      "packSize": 1
+    },
+    {
+      "id": "fillet",
+      "name": "Boneless Breast Fillet",
+      "category": "cuts",
+      "unit": "kg",
+      "priceCents": 15900,
+      "costCents": 11200,
+      "minStock": 8,
+      "supplier": "granja-san-isidro",
+      "openingStock": 25,
+      "packSize": 1
+    },
+    {
+      "id": "leg-quarters",
+      "name": "Thighs & Drumsticks",
+      "category": "cuts",
+      "unit": "kg",
+      "priceCents": 7900,
+      "costCents": 5200,
+      "minStock": 12,
+      "supplier": "granja-san-isidro",
+      "openingStock": 40,
+      "packSize": 1
+    },
+    {
+      "id": "wings",
+      "name": "Chicken Wings",
+      "category": "cuts",
+      "unit": "kg",
+      "priceCents": 9500,
+      "costCents": 6200,
+      "minStock": 8,
+      "supplier": "granja-san-isidro",
+      "openingStock": 25,
+      "packSize": 1
+    },
+    {
+      "id": "ground-chicken",
+      "name": "Ground Chicken",
+      "category": "cuts",
+      "unit": "kg",
+      "priceCents": 10500,
+      "costCents": 7000,
+      "minStock": 5,
+      "supplier": "granja-san-isidro",
+      "openingStock": 15,
+      "packSize": 1
+    },
+    {
+      "id": "gizzards",
+      "name": "Gizzards",
+      "category": "cuts",
+      "unit": "kg",
+      "priceCents": 4500,
+      "costCents": 2400,
+      "minStock": 4,
+      "supplier": "granja-san-isidro",
+      "openingStock": 12,
+      "packSize": 1
+    },
+    {
+      "id": "adobado",
+      "name": "Adobo-marinated Chicken",
+      "category": "marinated",
+      "unit": "kg",
+      "priceCents": 14900,
+      "costCents": 9500,
+      "minStock": 6,
+      "supplier": "granja-san-isidro",
+      "openingStock": 18,
+      "packSize": 1
+    },
+    {
+      "id": "milanesa",
+      "name": "Breaded Milanesa",
+      "category": "marinated",
+      "unit": "kg",
+      "priceCents": 16900,
+      "costCents": 11500,
+      "minStock": 4,
+      "supplier": "granja-san-isidro",
+      "openingStock": 12,
+      "packSize": 1
+    },
+    {
+      "id": "eggs-30",
+      "name": "Eggs (tray of 30)",
+      "category": "eggs",
+      "unit": "box",
+      "priceCents": 9500,
+      "costCents": 7200,
+      "minStock": 8,
+      "supplier": "huevo-dorado",
+      "openingStock": 30,
+      "packSize": 6
+    },
+    {
+      "id": "eggs-12",
+      "name": "Eggs (dozen)",
+      "category": "eggs",
+      "unit": "box",
+      "priceCents": 4200,
+      "costCents": 3100,
+      "minStock": 10,
+      "supplier": "huevo-dorado",
+      "openingStock": 30,
+      "packSize": 12
+    },
+    {
+      "id": "tortillas",
+      "name": "Tortillas (1 kg pack)",
+      "category": "extras",
+      "unit": "pack",
+      "priceCents": 2500,
+      "costCents": 1600,
+      "minStock": 10,
+      "supplier": "abarrotes-centro",
+      "openingStock": 40,
+      "packSize": 10
+    },
+    {
+      "id": "salsa",
+      "name": "House Salsa",
+      "category": "extras",
+      "unit": "piece",
+      "priceCents": 3000,
+      "costCents": 1400,
+      "minStock": 6,
+      "supplier": "abarrotes-centro",
+      "openingStock": 24,
+      "packSize": 6
+    },
+    {
+      "id": "charcoal",
+      "name": "Charcoal Bag",
+      "category": "extras",
+      "unit": "piece",
+      "priceCents": 8900,
+      "costCents": 5500,
+      "minStock": 4,
+      "supplier": "abarrotes-centro",
+      "openingStock": 15,
+      "packSize": 5
+    }
+  ]
+}

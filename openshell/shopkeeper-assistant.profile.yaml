@@ -1,0 +1,15 @@
+# OpenShell provider profile for a Shopkeeper's Copilot assistant token.
+# Endpointless on purpose: each sandbox policy binds its token to exactly one door and role
+# (credential_binding), so a cashier token can never be replayed on owner routes or elsewhere.
+id: shopkeeper-assistant
+display_name: Shopkeeper's Copilot assistant token
+description: Per-person assistant token for the Shopkeeper's Copilot agent door
+category: data
+inference_capable: false
+credentials:
+  - name: assistant_token
+    description: Bearer token issued by the shop owner (Settings > Assistant tokens)
+    env_vars: [SHOP_AGENT_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
