@@ -2,7 +2,33 @@
 
 Keep a personal trading card binder, move selected copies to a sale case, negotiate trades and reconcile a show from one local SQLite store. An owner can review costs and profit. A table helper can find stock and take cash without seeing purchase costs.
 
-## Judge the checkout in one command
+[Project page](https://unsulabs.github.io/cardshow-copilot/) · [Watch the Juniper demo](https://youtu.be/p-GV5GCrvl0) · [OpenShell evidence](docs/evidence/ocsf.txt)
+
+## Replay Juniper in one command
+
+From this checkout with **Node.js 26+**, run
+
+```sh
+node scripts/juniper.mjs
+```
+
+No installation, key, account or external network required. This deterministic replay uses the actual trading rules, two authenticated roles, a temporary loopback API and one in-memory SQLite store. It starts with the reviewed card details from the video. It does not run image recognition, a model or a sandbox.
+
+**Would you take $700 in cards and $40 cash for a $600 Gengar?** Lee asks for a quote. The shop credits incoming cards at 75%, leaving a $35 gap. Ask for $75 total cash and leave the offer open. Sky then sells the separately listed Charizard for $300. Even after a retry, only one receipt enters the ledger.
+
+```mermaid
+flowchart TD
+  A["Lee · 13 items"] --> B["Add Charizard · 14 items · goal 4/4"]
+  B --> C["List this copy for $300"]
+  C --> D["Quote Gengar · $525 credit + $40 cash"]
+  D --> E["Counter +$35 · keep Gengar"]
+  E --> F["Sky · sell Charizard once"]
+  F --> G["13 items · goal 3/4 · $120 net · $400 expected cash"]
+```
+
+See [the walkthrough and matched measurements](docs/JUNIPER.md) for the 11 requests, inventory checks and receipt reconciliation. Run `node scripts/measure-juniper.mjs` to compare separate reads with one table summary across ten fresh stores.
+
+## Check price boundaries and permissions separately
 
 From the repository root with **Node.js 26+**, run
 
@@ -37,7 +63,7 @@ Open [CardShow Copilot](http://127.0.0.1:4174/) and choose the owner. Visit **My
 
 ## OpenClaw Challenge
 
-The Juniper walkthrough uses a separate fictional collection and a local demonstration adapter. It shows a reviewed photo draft, a trade quote and a helper sale. The OpenClaw SDK used DeepSeek V4.1 Flash for the text requests. CardShow calculates the counteroffer, records the sale and reports realized profit. The helper policy can be tested separately with NVIDIA OpenShell. The public demo starts with Kanto and the agent API disabled. It excludes private profiles, model credentials, third-party scans and the Juniper recording environment.
+The Juniper walkthrough uses a separate fictional collection and a local demonstration adapter. It shows a reviewed photo draft, a trade quote and a helper sale. The OpenClaw SDK used DeepSeek V4.1 Flash for the text requests. CardShow calculates the counteroffer, records the sale and reports realized profit. The helper policy can be tested separately with NVIDIA OpenShell. The browser demo starts with Kanto and the agent API disabled. It excludes private profiles, model credentials, third-party scans and the Juniper recording environment.
 
 Built on Shopkeeper's Copilot, with prior work from [master-beef](https://github.com/unsulabs/master-beef) and [hermes-business](https://github.com/unsulabs/hermes-business). The source package declares the MIT license.
 
