@@ -67,7 +67,7 @@ details p{max-width:84ch;margin:12px 0}
 details a{text-decoration:underline}
 .next{font-weight:570;border-top:1px solid var(--line);padding:18px 0}
 .next span{font-size:22px}
-footer.wrap{gap:24px;padding:28px 0;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+footer.wrap{gap:24px;flex-wrap:wrap;padding:28px 0;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 footer span{margin-right:auto}
 .counter{background:radial-gradient(ellipse at 18% 50%,#73445399,transparent 55%),#272135}
 .roles{padding:4px;background:#13111e;border-radius:30px}
