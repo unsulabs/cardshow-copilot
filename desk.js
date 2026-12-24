@@ -7,10 +7,7 @@ const on = id => $(id).getAttribute("aria-pressed")==="true";
 
 function recalc(){
   const mew=on("mew"), zard=on("zard"), cash=Number($("cash").value);
-  const comp=(mew?400:0)+(zard?300:0);
-  const credit=Math.round(comp*0.75), total=credit+cash;
-  const gap=Math.max(600-total,0), extra=Math.ceil(gap/5)*5;
-  const verdict=gap===0?"Take":gap*4<=600?"Counter":"Pass";
+  const {comp,credit,total,gap,extra,verdict}=offer(mew,zard,cash);
   write("incoming",[mew&&"Mew ex",zard&&"Charizard ex"].filter(Boolean).join(" + ")||"Cash only");
   write("value",comp?money(comp)+" + "+money(cash)+" cash":money(cash));
   write("dollars",money(cash));
@@ -32,18 +29,6 @@ for (const name of ["mew","zard"]) $(name).onclick=()=>{
 $("cash").oninput=recalc;
 $("target").onclick=()=>{ $("cash").value="75"; recalc() };
 $("reset").onclick=()=>{ $("cash").value="40"; toggle("mew",true); toggle("zard",true); recalc() };
-
-function role(owner){
-  toggle("helper",!owner); toggle("owner",owner);
-  write("role",owner?"Lee · Owner":"Sky · Helper");
-  write("scope",owner?"$120 net":"Sale only");
-  write("why",owner?"Lee sees what’s left after the $180 cost. The show is still open.":"Sky can take payment and see the receipt. Lee keeps costs and profit private.");
-  write("cost",owner?"$180":"Hidden");
-  write("profit",owner?"$120":"Hidden");
-  write("binder",owner?"Pikachu · Protected":"Hidden");
-}
-$("helper").onclick=()=>role(false);
-$("owner").onclick=()=>role(true);
 
 dialogs.forEach(([question,answer],i)=>{
   const box=$(i?"saleRecord":"quoteRecord");
@@ -96,7 +81,7 @@ function jump(n){location.hash="#audit/"+n}
 let last;
 function route(){
   const [key,num]=location.hash.slice(1).split("/");
-  const view=["booth","audit","desk"].includes(key)?key:"trade";
+  const view=["trade","booth","close","audit","desk"].includes(key)?key:"binder";
   for (const el of document.querySelectorAll("section")) el.hidden=el.id!==view;
   for (const a of document.querySelectorAll("nav a")){
     const selected=a.getAttribute("href")==="#"+view;
@@ -104,14 +89,15 @@ function route(){
     if (selected) document.title="CardShow Copilot · "+a.textContent;
   }
   if(view==="audit") audit(/^(?:[1-9]|10|11)$/.test(num)?Number(num):8);
+  refresh(view);
   if(last!==view) window.scrollTo(0,0);
   else if(view==="audit" && window.innerWidth<=860 && document.activeElement?.closest("#events")) document.querySelector(".inspect").scrollIntoView({block:"nearest"});
   last=view;
 }
 window.addEventListener("hashchange",route);
-role(false); recalc(); route();
 
-const lookup = deskReads("USD");
+
+let lookup = deskReads("USD");
 const histories = {owner:[],cashier:[]};
 let activeRole;
 function showChat(r){

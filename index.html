@@ -11,18 +11,38 @@
 <link rel="stylesheet" href="desk.css">
 <script src="records.js" defer></script>
 <script src="desk-reads.js" defer></script>
-<script src="desk.js" defer></script>
+<link rel="stylesheet" href="show.css"><script src="show.js" defer></script><script src="desk.js" defer></script><script src="tour.js" defer></script>
 </head>
 <body>
 <header><div class="wrap top">
-<a class="wordmark" href="#trade"><svg width="32" height="35" viewBox="0 0 32 35" fill="none" aria-hidden="true"><rect x="1" y="7" width="19" height="25" rx="3" stroke="currentColor" stroke-width="2" transform="rotate(-15 1 7)"/><rect x="11" y="3" width="21" height="28" rx="3" fill="currentColor" transform="rotate(9 11 3)"/><path d="M19 9Q19 16 12 17Q19 18 19 25Q20 18 27 17Q20 16 19 9" fill="#111018"/></svg>CardShow Copilot</a>
+<a class="wordmark" href="#binder"><svg width="32" height="35" viewBox="0 0 32 35" fill="none" aria-hidden="true"><rect x="1" y="7" width="19" height="25" rx="3" stroke="currentColor" stroke-width="2" transform="rotate(-15 1 7)"/><rect x="11" y="3" width="21" height="28" rx="3" fill="currentColor" transform="rotate(9 11 3)"/><path d="M19 9Q19 16 12 17Q19 18 19 25Q20 18 27 17Q20 16 19 9" fill="#111018"/></svg>CardShow Copilot</a>
 <nav aria-label="Explore">
-<a href="#trade">Trade desk</a><a href="#booth">Booth</a><a href="#audit">Audit trail</a><a href="#desk">Ask</a>
+<a href="#binder">Binder</a><a href="#trade">Trade desk</a><a href="#booth">Booth</a><a href="#close">Close</a><a href="#audit">Audit trail</a><a href="#desk">Ask</a>
 </nav>
 <a class="watch" href="https://www.youtube.com/watch?v=p-GV5GCrvl0" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1v12l11-6z" fill="currentColor"/></svg>Watch demo</a>
 </div></header>
 <main class="wrap">
 <noscript>Enable JavaScript to explore the local examples.</noscript>
+
+<div class="showbar">
+<div class="roles" aria-label="Journey mode"><button id="guided" aria-pressed="true">Guided</button><button id="free" aria-pressed="false">Free play</button></div>
+<div class="rail" id="rail"></div>
+<div class="roles" aria-label="View as"><button id="lee" aria-pressed="true">Lee · Owner</button><button id="sky" aria-pressed="false">Sky · Helper</button></div>
+<button id="restart">↺ Restart</button></div>
+<div id="confirm" hidden>Reset this demo and clear saved quotes, chats and sales? <button class="cta" id="yes">Start over</button> <button id="no">Cancel</button></div>
+<section id="binder" hidden>
+<div class="eyebrow"><i></i>Juniper Card Club · Local simulation</div>
+<h1>Run your own card show</h1>
+<p class="lede" id="lead">Finish your set, price a trade and let a friend cover the table.</p>
+<div id="bindArea" class="split"></div>
+<div id="collector">
+<div class="hold"><div><h2>Lee’s private binder</h2><p id="items"></p></div><div><b>Pikachu</b> · Protected</div><div><b>Umbreon VMAX</b> · Protected</div><div><b>Gengar VMAX</b> · For sale</div></div>
+<div class="frames">
+<h2>From the Juniper demo · UNSU Labs</h2>
+<a href="https://www.youtube.com/watch?v=p-GV5GCrvl0&amp;t=33s" target="_blank" rel="noopener noreferrer"><img width="960" height="540" src="assets/33.jpg" alt="The real local draft with Charizard ex and the $180 cost" loading="lazy"><b>▶ 00:33</b> Review the photo match</a>
+<a href="https://www.youtube.com/watch?v=p-GV5GCrvl0&amp;t=39s" target="_blank" rel="noopener noreferrer"><img width="960" height="540" src="assets/39.jpg" alt="The recorded 151 goal reaches 4 of 4" loading="lazy"><b>▶ 00:39</b> Complete the goal</a>
+</div></div>
+</section>
 <section id="trade" hidden>
 <div class="eyebrow"><i></i>Juniper Card Club · Local simulator</div>
 <h1>Would you take this trade?</h1>
@@ -48,8 +68,9 @@
 <div class="row"><span id="rate"></span><b id="credit"></b></div>
 <div class="row"><span>Credit + cash</span><b id="total"></b></div>
 <div class="row final"><span>Gengar asking price</span><b>$600</b></div>
+<button class="cta" id="saveQuote">Save quote</button><small id="advice"></small>
 </div></div>
-<div class="record" id="quoteRecord"></div>
+<div id="saved" aria-live="polite"></div><div class="record" id="quoteRecord"></div>
 <div class="frames">
 <h2>From the Juniper demo · UNSU Labs</h2>
 <a href="https://www.youtube.com/watch?v=p-GV5GCrvl0&amp;t=21s" target="_blank" rel="noopener noreferrer"><img width="960" height="540" src="assets/21.jpg" alt="Gengar for sale beside protected Pikachu and Umbreon in Lee’s binder" loading="lazy"><b>▶ 00:21</b> Inside Lee’s binder</a>
@@ -59,17 +80,17 @@
 <a class="next" href="#booth">Hand the table to Sky <span>→</span></a>
 </section>
 <section id="booth" hidden>
-<div class="eyebrow"><i></i>Juniper Card Club · Recorded sale</div>
+<div class="eyebrow"><i></i>Juniper Card Club · Simulated checkout</div>
 <h1>Who can see what you paid?</h1>
-<p class="lede">Sky sells Lee’s own Charizard. The Gengar deal stayed a quote. Switch roles to compare views.</p>
+<p class="lede">Sky can sell Lee’s own copy. The trade for Gengar stays a quote.</p>
 <div class="split">
 <div class="counter panel">
-<div class="row"><h2>Booth view</h2><div class="roles"><button id="helper" aria-pressed="true">Sky · Helper</button><button id="owner" aria-pressed="false">Lee · Owner</button></div></div>
-<div class="sale"><img src="assets/charizard.jpg" alt="Charizard ex 199/165"><div><h2>Sold for cash</h2><h3>Charizard ex</h3>151 · 199/165<b>$300</b></div></div>
-<div class="row final"><span>Receipt</span><b>S-000001</b></div></div>
-<div class="panel private" aria-live="polite"><h2 id="role"></h2><strong id="scope"></strong><p id="why"></p><div class="row"><span>Card cost</span><b id="cost"></b></div><div class="row"><span>Show net so far</span><b id="profit"></b></div><div class="row final"><span>Personal binder</span><b id="binder"></b></div></div>
+<div class="row"><h2>Booth view</h2><div class="roles"><button id="helper" aria-pressed="false">Sky · Helper</button><button id="owner" aria-pressed="true">Lee · Owner</button></div></div>
+<div id="product" class="sale"><img src="assets/charizard.jpg" alt="Charizard ex 199/165"><div><h2 id="soldFor">For sale</h2><h3>Charizard ex</h3>151 · 199/165<b>$300</b></div></div>
+<div class="row final"><span>Receipt</span><b id="receipt">—</b></div></div>
+<div class="panel private" aria-live="polite"><h2 id="role"></h2><strong id="scope"></strong><p id="why"></p><div class="row"><span>Card cost</span><b id="cost"></b></div><div class="row"><span>Show net so far</span><b id="profit"></b></div><div class="row final"><span>Personal binder</span><b id="binderValue"></b></div></div>
 </div>
-<div class="record" id="saleRecord"></div>
+<div id="saleActions" aria-live="polite"></div><div class="record" id="saleRecord"></div>
 <div class="frames">
 <h2>From the Juniper demo · UNSU Labs</h2>
 <a href="https://www.youtube.com/watch?v=p-GV5GCrvl0&amp;t=88s" target="_blank" rel="noopener noreferrer"><img width="960" height="540" src="assets/88.jpg" alt="Sky enters a $300 cash sale request in OpenClaw" loading="lazy"><b>▶ 01:28</b> Sky asks to sell</a>
@@ -77,6 +98,15 @@
 </div>
 <details><summary>Where the boundaries are</summary><p>This comparison uses fictional records in your browser. The role buttons preview access, without authenticating anyone. In the original setup, each role had its own NVIDIA OpenShell sandbox. CardShow also filtered inventory fields. Inspect the separate test below to see which requests reached the app.</p></details>
 <a class="next" href="#audit/4">Inspect the helper’s blocked request <span>→</span></a>
+</section>
+<section id="close" hidden>
+<div class="eyebrow"><i></i>Juniper Card Club · Simulated close</div>
+<h1>Count the drawer</h1>
+<p class="lede">Check your cash against the register. Your opening float stays out of profit.</p>
+<div class="split" id="totals"></div>
+<a class="next" href="#desk">Ask “Review my table” for one summary <span>→</span></a>
+<details><summary>What changed across 10 matched stores?</summary><p>Lee can ask once for available singles, active counters and show results. In two runs of ten stores each, the combined reply matched the separate checks every time. Each showed eight available singles, one counter, one sale, $120 net and $400 expected cash.</p><p>Both approaches made three API reads. Median machine times for separate and combined reads were 1.60 and 1.66 ms in run one, then 3.69 and 2.81 ms in run two. The tests establish agreement. They show no consistent speedup and did not measure human time.</p></details>
+<a class="next" href="#audit/8">See why retries are safe in the recorded $100 test <span>→</span></a>
 </section>
 <section id="audit" hidden>
 <div class="eyebrow"><i></i>NVIDIA OpenShell · Recorded test · Dec 23, 2026</div>
@@ -93,8 +123,16 @@
 <a class="next" href="#desk">Ask the desk a follow-up <span>→</span></a>
 </section>
 <section id="desk" hidden>
+<div class="eyebrow"><i></i>Juniper Card Club · Local rules · No live AI</div>
+<h1>Ask about your show</h1>
+<p class="lede">Check a card, ask a follow-up or compare roles. Answers reflect your current session.</p>
+<div class="split chat"><div class="panel"><h2 id="speaker"></h2>
+<div id="session" aria-live="polite"></div>
+<form id="askform"><input id="query" autocomplete="off" maxlength="180" placeholder="Ask about a card or your offer…" aria-label="Your question" required><button class="cta">Ask</button></form></div>
+<div class="panel"><h2>Try asking</h2><div id="suggestions"></div><p class="muted">Read-only, limited English intents. Each role remembers a card for two minutes. Nothing leaves this tab.</p><a class="next" href="#trade">View current offer →</a></div></div>
+<details id="judgeday"><summary>Explore Judge Day · Separate test with its own role switch</summary>
 <div class="eyebrow"><i></i>Judge Day · Local lookup</div>
-<h1>What did it cost?</h1>
+<h3>What did it cost?</h3>
 <p class="lede">Find Eclipse, then ask about its cost. Switch to Sky and ask the same question.</p>
 <div class="split chat">
 <div class="panel">
@@ -110,8 +148,8 @@
 <p>This separate local test used 88 authenticated requests. It ran without a model or OpenShell.</p>
 </div></div>
 <details><summary>How the desk remembers</summary><p>This page runs CardShow’s deterministic desk lookup on a fixed snapshot from Judge Day. It tracks the last matched card ID for up to two minutes per person and role. An unrelated request clears that context. Sky cannot retrieve costs or results. Each role has its own on-screen history until you reload.</p><p>All demo data is public and fictional. The browser controls illustrate behavior. Enforcement in the separate OpenShell test is documented in the <a href="#audit/4">audit trail</a>.</p><a href="desk-reads.js">Inspect the lookup code</a></details>
-<a class="next" href="#trade">Try another trade <span>→</span></a>
+</details><a class="next" href="#trade">Try another trade <span>→</span></a>
 </section>
-</main>
+<aside id="method">Fictional records in this tab · Recorded OpenClaw exchanges stay fixed. The local simulator uses no live model or gateway. Role switches illustrate permissions. Reload to start fresh.</aside></main>
 <footer class="wrap"><span>CardShow Copilot · UNSU Labs</span><a href="https://dev.to/pablo_meneses/every-pokemon-tcg-collectors-dream-cardshow-copilot-50i9">Read on DEV ↗</a><a href="https://github.com/unsulabs/cardshow-copilot">GitHub ↗</a></footer>
 </body></html>
