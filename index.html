@@ -77,7 +77,7 @@
 <a href="https://www.youtube.com/watch?v=p-GV5GCrvl0&amp;t=69s" target="_blank" rel="noopener noreferrer"><img width="960" height="540" src="assets/69.jpg" alt="Quote T-000001 shows a $35 counter" loading="lazy"><b>▶ 01:09</b> The original counter</a>
 </div>
 <details><summary>How the quote works</summary><p>Lee offers 75% of each incoming card’s reference value. Mew ex counts for $300 and Charizard ex for $225. They still need to sell. Here the $600 asking price already covers the margin target. A gap of up to $150 triggers a counter, rounded up to the next $5. A larger gap means pass. Meeting the target means take. No cards move on a quote.</p><p>This local calculator covers one fictional setup. The Mew ex illustration differs from the printing in the quote. Prices are examples in USD.</p></details>
-<a class="next" href="#booth">Hand the table to Sky <span>→</span></a>
+<a class="next" href="#booth" data-do="handoff">Hand the table to Sky <span>→</span></a>
 </section>
 <section id="booth" hidden>
 <div class="eyebrow"><i></i>Juniper Card Club · Simulated checkout</div>
@@ -104,7 +104,7 @@
 <h1>Count the drawer</h1>
 <p class="lede">Check your cash against the register. Your opening float stays out of profit.</p>
 <div class="split" id="totals"></div>
-<a class="next" href="#desk">Ask “Review my table” for one summary <span>→</span></a>
+<a class="next" id="summaryStep" href="#desk">Ask “Review my table” for one summary <span>→</span></a>
 <details><summary>What changed across 10 matched stores?</summary><p>Lee can ask once for available singles, active counters and show results. In two runs of ten stores each, the combined reply matched the separate checks every time. Each showed eight available singles, one counter, one sale, $120 net and $400 expected cash.</p><p>Both approaches made three API reads. Median machine times for separate and combined reads were 1.60 and 1.66 ms in run one, then 3.69 and 2.81 ms in run two. The tests establish agreement. They show no consistent speedup and did not measure human time.</p></details>
 <a class="next" href="#audit/8">See why retries are safe in the recorded $100 test <span>→</span></a>
 </section>

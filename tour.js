@@ -55,9 +55,10 @@ function refresh(view=page){
     const b=document.createElement("b"),p=document.createElement("p");b.textContent=prompt;p.textContent=reply;$("session").append(b,p);
   }
   if(!s.history[s.role].length)write("session","Try “Find Charizard”, then “What did it cost?”");
+  $("summaryStep").hidden=s.closed||!o;
   $("suggestions").replaceChildren();
   const counterIndex=s.quotes.findLastIndex(q=>q.actor==="owner"&&q.verdict==="Counter");
-  for(const question of ["Review my table",o&&counterIndex>=Math.max(0,s.quotes.length-100)?"Explain "+ref(counterIndex+1):"Explain this offer","What if they add $20?","Find Charizard","What did it cost?","What can I sell?"]){
+  for(const question of [s.closed?"Show results":"Review my table",o&&counterIndex>=Math.max(0,s.quotes.length-100)?"Explain "+ref(counterIndex+1):"Explain this offer","What if they add $20?","Find Charizard","What did it cost?","What can I sell?"]){
     const b=document.createElement("button");b.textContent=question;b.onclick=()=>reply(question);$("suggestions").append(b);
   }
   $("query").value="";
