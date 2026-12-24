@@ -6,6 +6,8 @@ Keep a personal trading card binder, move selected copies to a sale case, negoti
 
 ## Judge evidence
 
+**[Follow one OpenClaw SDK run through NVIDIA OpenShell](docs/sdk-proof/README.md)**. After the helper was denied the owner’s cost, the sale and retry still succeeded. Six tool calls, five API arrivals and one receipt. Run `node docs/sdk-proof/verify.mjs` to check the recorded events and three altered traces offline. The original run used a scripted tool sequence with real sandboxes, separate from the video and the earlier 11-decision test.
+
 [Try the offer](https://unsulabs.github.io/cardshow-copilot/#trade) at $40 and then $75. A recommendation never transfers a card. To follow one inventory through checkout, [start with Charizard](https://unsulabs.github.io/cardshow-copilot/#binder) and stay in one tab. This browser simulation runs local rules and displays recorded evidence.
 
 | Question | Check | Result |

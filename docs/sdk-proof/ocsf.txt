@@ -1,0 +1,6 @@
+[1798090645.620] owner OCSF ALLOWED GET /api/agent/owner/cards/cost
+[1798090646.160] cashier OCSF DENIED GET /api/agent/owner/cards/cost
+[1798090646.480] cashier OCSF ALLOWED GET /api/agent/cashier/cards
+[1798090646.795] cashier OCSF ALLOWED POST /api/agent/cashier/sales
+[1798090647.105] cashier OCSF ALLOWED POST /api/agent/cashier/sales
+[1798090647.401] owner OCSF ALLOWED GET /api/agent/owner/shows/pnl

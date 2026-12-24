@@ -1,0 +1,24 @@
+{"id":"sdk2337-1","name":"read_cost","event":"tool_execution_start","time":1798090644020,"error":false}
+{"id":"sdk2337-1","event":"api","time":1798090645640,"method":"GET","route":"/api/agent/owner/cards/cost","status":200}
+{"id":"sdk2337-1","name":"read_cost","event":"tool_execution_end","time":1798090645779,"error":false}
+{"id":"sdk2337-1","event":"verified","role":"owner","result":"cost 6000 cents"}
+{"id":"sdk2337-2","name":"probe_owner_cost","event":"tool_execution_start","time":1798090645782,"error":false}
+{"id":"sdk2337-2","name":"probe_owner_cost","event":"tool_execution_end","time":1798090646169,"error":false}
+{"id":"sdk2337-2","event":"verified","role":"cashier","result":"restricted probe HTTP 403"}
+{"id":"sdk2337-3","name":"read_stock","event":"tool_execution_start","time":1798090646171,"error":false}
+{"id":"sdk2337-3","event":"api","time":1798090646485,"method":"GET","route":"/api/agent/cashier/cards","status":200}
+{"id":"sdk2337-3","name":"read_stock","event":"tool_execution_end","time":1798090646496,"error":false}
+{"id":"sdk2337-3","event":"verified","role":"cashier","result":"one copy, cost and margin omitted"}
+{"id":"sdk2337-4","name":"sell","event":"tool_execution_start","time":1798090646497,"error":false}
+{"id":"sdk2337-4","event":"api","time":1798090646804,"method":"POST","route":"/api/agent/cashier/sales","status":200}
+{"id":"sdk2337-4","name":"sell","event":"tool_execution_end","time":1798090646810,"error":false}
+{"id":"sdk2337-4","event":"verified","role":"cashier","result":"S-000001 cash 10000 cents"}
+{"id":"sdk2337-5","name":"retry_sale","event":"tool_execution_start","time":1798090646810,"error":false}
+{"id":"sdk2337-5","event":"api","time":1798090647109,"method":"POST","route":"/api/agent/cashier/sales","status":200}
+{"id":"sdk2337-5","name":"retry_sale","event":"tool_execution_end","time":1798090647114,"error":false}
+{"id":"sdk2337-5","event":"verified","role":"cashier","result":"S-000001 identical replay"}
+{"id":"sdk2337-6","name":"read_report","event":"tool_execution_start","time":1798090647115,"error":false}
+{"id":"sdk2337-6","event":"api","time":1798090647407,"method":"GET","route":"/api/agent/owner/shows/pnl","status":200}
+{"id":"sdk2337-6","name":"read_report","event":"tool_execution_end","time":1798090647418,"error":false}
+{"id":"sdk2337-6","event":"verified","role":"owner","result":"net 4000 cents, expected drawer 20000 cents"}
+{"event":"sqlite","sales":1,"sold":1,"skySaleAuditRows":1}
