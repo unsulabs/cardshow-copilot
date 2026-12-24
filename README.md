@@ -2,7 +2,7 @@
 
 Keep a personal trading card binder, move selected copies to a sale case, negotiate trades and reconcile a show from one local SQLite store. An owner can review costs and profit. A table helper can find stock and take cash without seeing purchase costs.
 
-[Project page](https://unsulabs.github.io/cardshow-copilot/) · [Watch the Juniper demo](https://youtu.be/p-GV5GCrvl0) · [OpenShell evidence](docs/evidence/ocsf.txt)
+[Project page](https://unsulabs.github.io/cardshow-copilot/) · [Watch the Juniper demo](https://youtu.be/N3xvMUCZOuU) · [OpenShell evidence](docs/evidence/ocsf.txt)
 
 ## Replay Juniper in one command
 
