@@ -1,0 +1,31 @@
+// Deterministic lookups, scoped to one relay. Only IDs survive between turns.
+function deskReads(currency, clock = Date.now) {
+  const recent = new Map();
+  const money = cents => Number.isSafeInteger(cents) ? currency+' '+(cents/100).toFixed(2) : 'unknown';
+  return async function lookup({role, actorId, message}, read) {
+    if (!actorId || !['owner','cashier'].includes(role)) throw Error('Unknown desk actor');
+    const key = JSON.stringify([role,actorId]);
+    const last = recent.get(key);
+    recent.delete(key);
+    const text = message.trim();
+    if (/^(show (me )?(the )?(show )?(results|p&l)|how did the show do)\??$/i.test(text)) {
+      if (role !== 'owner') return 'Show results require the owner.';
+      const p = await read('shows/pnl');
+      return 'Sales: '+p.saleCount+' · Net: '+money(p.net)+' · Expected cash: '+money(p.expected);
+    }
+    const query = /^(?:find|look up|do we have) (.{1,80}?)\??$/i.exec(text);
+    const cost = /^(?:what did it cost|its cost)\??$/i.test(text);
+    const price = /^(?:what is its price|its price|how much is it)\??$/i.test(text);
+    if (!query && !cost && !price) return null;
+    if (cost && role !== 'owner') return 'Purchase cost requires the owner.';
+    if (!query && (!last || clock()-last.at >= 120000)) return 'Find a card by name first.';
+    const cards = await read(cost ? 'cards/cost' : 'cards');
+    const matches = cards.filter(c => c.status === 'in_stock' && c.availability === 'available' &&
+      (query ? c.name.toLowerCase() === query[1].trim().toLowerCase() : c.id === last.id));
+    if (!matches.length) return 'No available copy. Check Show Case.';
+    if (matches.length > 1) return matches.length+' available copies. Select the exact copy in Show Case.';
+    const card = matches[0];
+    recent.set(key,{id:card.id,at:clock()});
+    return cost ? 'Purchase cost: '+money(card.buy_cost_cents) : 'One available copy · Asking price: '+money(card.sticker_price_cents);
+  };
+}
