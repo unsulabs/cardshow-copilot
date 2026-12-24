@@ -4,6 +4,16 @@ Keep a personal trading card binder, move selected copies to a sale case, negoti
 
 [Project page](https://unsulabs.github.io/cardshow-copilot/) · [Watch the Juniper demo](https://youtu.be/N3xvMUCZOuU) · [OpenShell evidence](docs/evidence/ocsf.txt)
 
+## Judge evidence
+
+[Try the offer](https://unsulabs.github.io/cardshow-copilot/#trade) at $40 and then $75. A recommendation never transfers a card. To follow one inventory through checkout, [start with Charizard](https://unsulabs.github.io/cardshow-copilot/#binder) and stay in one tab. This browser simulation runs local rules and displays recorded evidence.
+
+| Question | Check | Result |
+| --- | --- | --- |
+| Can the helper retry a sale safely? | `node scripts/juniper.mjs` | One $300 receipt. Gengar stays in stock. $120 net and $400 in the drawer. |
+| How much does the owner need to ask? | [Workload comparison](docs/PRODUCTIVITY.md) | 24 summary messages versus 72 individual requests. Each path returned 120 correct values and used 72 GETs. Scripted inputs only. |
+| Can Sky read Lee’s costs? | [Recorded OpenShell decisions](docs/evidence/ocsf.txt) and [API log](docs/evidence/api.log) | The separate $100 sandbox test allowed seven requests and denied four. Only seven reached CardShow. |
+
 ## Replay Juniper in one command
 
 From this checkout with **Node.js 26+**, run
