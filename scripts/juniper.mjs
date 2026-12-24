@@ -23,7 +23,7 @@ const singles = [
   ['Lugia V','Silver Tempest','186/195',42268]
 ];
 const raw = {grading:'raw',condition:'NM'};
-export async function replay(log=console.log) {
+export async function replay(log=console.log,compare) {
   const profile = loadPreset('kanto-vault-collectibles');
   profile.business.name='Juniper Card Club';
   profile.products=[];
@@ -129,6 +129,7 @@ export async function replay(log=console.log) {
       assert.equal(entries.filter(x=>x.action===action&&x.actor_name===name&&x.channel==='agent').length,1);
     snapshot(13,3,576637);
     log('Lee · Gengar retained. $300 revenue − $180 cost = $120 net. Expected cash $400 including $100 float.');
+    if(compare) await compare(path=>api(lee,"owner/"+path));
     return {units,calls,ticket,net:report.net,cash:report.expected,quote:saved.status};
   } finally {
     server.close();

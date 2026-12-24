@@ -17,3 +17,17 @@ test('Quote explanations require the owner and a current, matching cash-in count
     assert.match(await ask(turn,async()=>[{...offer,...patch}]),/Trade desk/);
   assert.match(await ask(turn,async()=>[offer]),/79\.00/);
 });
+
+test('Table summary reads three allowed sources only for the owner and handles a closed event',async()=>{
+  const ask=deskReads('USD');
+  const message='Review my table';
+  const helper={actorId:'sky',role:'cashier',message};
+  assert.match(await ask(helper,()=>assert.fail('No helper tools')),/owner/);
+  const owner={actorId:'lee',role:'owner',message};
+  const data={cards:[{status:'in_stock',availability:'personal'},{status:'in_stock',availability:'available'}],
+    trades:[{status:'quoted',decision:'COUNTER',stale:true}], 'shows/pnl':null};
+  const calls=[];
+  const response=await ask(owner,path=>{calls.push(path);return data[path]});
+  assert.deepEqual(calls,['cards','trades','shows/pnl']);
+  assert.match(response,/1 available single.*0 active counters.*No open show/);
+});
