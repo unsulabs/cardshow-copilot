@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {deskReads} from '../scripts/desk-reads.mjs';
+const card={name:'Comet',id:'one',status:'in_stock',availability:'available',buy_cost_cents:6000,sticker_price_cents:10000};
+const owner={role:'owner',actorId:'lee'}, helper={role:'cashier',actorId:'sky'};
+test('Read-only desk follows a single copy, refreshes price and forgets stale stock',async()=>{
+  let cards=[card],now=0;
+  const lookup=deskReads('USD',()=>now);
+  const ask=(message,actor=owner)=>lookup({...actor,message},async()=>cards);
+  assert.match(await ask('Do we have Comet?'),/100.00/);
+  assert.match(await ask('Its price?',helper),/first/);
+  assert.match(await ask('Its cost?',{...owner,actorId:'other'}),/first/);
+  assert.match(await ask('What did it cost?'),/60.00/);
+  cards=[{...card,sticker_price_cents:12000}];
+  assert.match(await ask('How much is it?'),/120.00/);
+  cards=[{...card,id:'new'}];
+  assert.match(await ask('Its price?'),/No available/);
+  await ask('Look up Comet');
+  now=120000;
+  assert.match(await ask('Its cost?'),/first/);
+  cards=[card,{...card,id:'two'}];
+  assert.match(await ask('Find Comet'),/2 available/);
+  assert.match(await ask('Its price?'),/first/);
+});
+test('Helper cannot get economics or send writes via desk shortcuts',async()=>{
+  const lookup=deskReads('USD');
+  const ask=message=>lookup({...helper,message},()=>assert.fail('No tool expected'));
+  assert.match(await ask('What did it cost?'),/owner/);
+  assert.match(await ask('Show me the show results'),/owner/);
+  assert.equal(await ask('Sell one Comet'),null);
+});

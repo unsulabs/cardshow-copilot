@@ -1,14 +1,34 @@
 # CardShow Copilot
 
-A local trading card binder with optional selling, trading and show tools. Node 26+ serves a browser app and a separate role-scoped API from a SQLite database.
+Keep a personal trading card binder, move selected copies to a sale case, negotiate trades and reconcile a show from one local SQLite store. An owner can review costs and profit. A table helper can find stock and take cash without seeing purchase costs.
+
+## Judge the checkout in one command
+
+From the repository root with **Node.js 26+**, run
+
+```sh
+node scripts/judge.mjs
+```
+
+No npm install, API key, Docker service or external network is needed. The command briefly listens on a random loopback port and uses an in-memory database. A failed assertion exits nonzero. Run it again for a fresh store. The equivalent npm command is `npm run judge`.
+
+| Scenario | Expected outcome |
+| --- | --- |
+| Trade two cards worth $700 at 75% credit for a $600 card | $525 credit. $40 cash needs another $35. $74 needs $1 and triggers a rounded $5 counter. $75 earns TAKE. |
+| Helper quotes the same $600 card | Owner review required even at TAKE. Zero trades settled. |
+| Sell ten copies at $100 each | Ten receipts after thirty submissions. Identical retries return the same receipt. A changed quantity with the same ID gets HTTP 409. |
+| Reconcile after every sale | Ten sold copies, $1,000 cash increase, $600 cost, $400 net excluding the unaccepted offers. |
+| Compare roles | Twenty rejected helper reads of costs and show results. Authorized inventory omits cost and margin. |
+| Follow up on a card | Five local requests check a price, cost, sold stock, restricted report and owner summary. |
+
+The **88 HTTP requests** exercise the actual CardShow agent API. The last check compares an archived OpenShell trace with the server log. It does not run a model or start a sandbox. See [verification and limits](docs/JUDGING.md) and [OpenClaw integration](docs/ASSISTANTS.md).
 
 ## Try the demo
 
 Use Node.js 26 or later in a fresh shell with CARDSHOW_HOME and CARDSHOW_REHEARSAL unset. The local demo uses Node built-ins and includes original SVG illustrations. No API key is required.
 
 ```sh
-git clone https://github.com/unsulabs/cardshow-copilot.git
-cd cardshow-copilot
+# From the checkout root
 mkdir -p .shop-data
 node server/index.mjs --demo --preset kanto-vault-collectibles --no-agent --data-dir .shop-data
 ```

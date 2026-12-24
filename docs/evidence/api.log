@@ -1,0 +1,8 @@
+synthetic only
+GET /api/agent/owner/cards/cost 200 0
+GET /api/agent/owner/shows/pnl 200 0
+GET /api/agent/cashier/cards 200 0
+POST /api/agent/cashier/sales 200 1
+POST /api/agent/cashier/sales 200 1
+POST /api/agent/cashier/sales 409 1
+GET /api/agent/owner/shows/pnl 200 1

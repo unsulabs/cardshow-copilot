@@ -9,7 +9,7 @@ import {checkDisk} from '../server/storage.mjs';
 const env=process.env,dir=env.CARDSHOW_COPILOT_PROFILE;
 checkDisk(dir);
 target(dir);loadBinding(dir);
-const db=Shop.open(dir+'/shop.db'), roster=db.staffList();db.close();
+const db=Shop.open(dir+'/shop.db'), roster=db.staffList(),currency=db.profile.business.currency;db.close();
 if(!roster.length||new Set(roster.map(r=>r.role)).size!==roster.length)throw Error('Bind one active account per role');
 const root=join(dir,'assistant'),state=join(root,env.BINDER_RECOVERY==='1'?'recovery-4':'clean');
 process.umask(0o077);
@@ -37,7 +37,7 @@ for(let i=0;i<1200;i++){
   if(+pid!==proc.pid&&+execFileSync('ps',['-p',pid,'-o','ppid='])!==proc.pid)throw Error('Different listener');
   console.log('Binder gateway ready',model);
   const {serve}=await import('./binder-relay.mjs');
-  await serve({root,roster,token});break;
+  await serve({root,roster,token,currency});break;
  }
  await wait(1500);
  if(i===1199)proc.kill('SIGTERM');

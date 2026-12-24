@@ -1,3 +1,4 @@
+import {deskReads} from "./desk-reads.mjs";
 import {createServer} from 'node:http';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -13,8 +14,9 @@ async function tool(role,route,body) {
  if(data.error)throw Error('Tool denied');
  return data;
 }
-export async function serve({root,roster,token,isolatedReply}){
+export async function serve({root,roster,token,isolatedReply,currency}){
  const states=new Map(),seen=new Set();
+ const lookup=currency ? deskReads(currency) : null;
  const binding=loadBinding(process.env.CARDSHOW_COPILOT_PROFILE);
  for(const user of roster){
   const me=await tool(user.role,'me');
@@ -24,6 +26,13 @@ export async function serve({root,roster,token,isolatedReply}){
  async function ask(turn){
   const role=turn.role;
   try{
+   if(lookup){
+    const answer=await lookup(turn,path=>tool(role,path));
+    if(answer!==null){
+     Object.assign(turn,{state:"complete",model:"CardShow · local rules",answer,at:Date.now()});
+     return;
+    }
+   }
    if(isolatedReply){
     const answer=await isolatedReply(turn,(path,body)=>tool(role,path,body));
     if(typeof answer!=='string'||!answer.trim()||/bearer |credential|password|\bpin\b|api.key|token|[a-z0-9_-]{42}/i.test(answer))throw Error('Check output');
